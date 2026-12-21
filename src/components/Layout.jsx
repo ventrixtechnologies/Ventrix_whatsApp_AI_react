@@ -60,7 +60,34 @@ export default function Layout({ pageClass, title, subtitle, actions, children }
       <div className="app">
         <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
           <Link className="brand" to="/dashboard">
-            <img src="/logo.jpeg" alt="Ventrix AI" />
+            <div
+  style={{
+  width: "calc(100% + 30px)",
+  marginLeft: "-15px",
+  marginRight: "-15px",
+  marginBottom: "12px",
+  boxSizing: "border-box",
+  height: "84px",
+  background: "#ffffff",
+  borderRadius: "12px",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  overflow: "hidden",
+}}
+>
+  <img
+    src="/logo.jpeg"
+    alt="Ventrix AI"
+    style={{
+      height: "150px",
+      width: "auto",
+      maxWidth: "none",
+      objectFit: "contain",
+      display: "block",
+    }}
+  />
+</div>
           </Link>
           <div className="menu-label">Main Menu</div>
           <ul className="nav-list">

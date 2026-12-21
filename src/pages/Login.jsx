@@ -34,6 +34,10 @@ function LoginForm({ onForgot }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (true) { // TEMP demo mode: remove when the backend is connected
+    window.location.href = "/dashboard";
+    return;
+  }
     setError("");
     if (!email.trim() || !password) {
       setError("Please enter your email and password.");
