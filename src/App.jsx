@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Inbox from "./pages/Inbox";
+import ContactsPage from "./pages/ContactsPage/ContactsPage";
+import AnalyticsPage from "./pages/AnalyticsPage/AnalyticsPage";
 import Contacts from "./pages/Contacts/Contacts";
 
 import Signup from "./pages/Signup";
@@ -27,6 +29,8 @@ export default function App() {
 
         {/* Other pages */}
         <Route path="*" element={<h2>Page coming soon</h2>} />
+        <Route path="/contacts" element={<ContactsPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
       </Routes>
     </BrowserRouter>
   );

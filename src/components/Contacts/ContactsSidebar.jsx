@@ -17,7 +17,7 @@ function ContactsSidebar({ isOpen, onClose }) {
       link: "templates.html",
     },
     { icon: "bi-stars", label: "AI Assistant", link: "ai-assistant.html" },
-    { icon: "bi-bar-chart", label: "Analytics", link: "analytics.html" },
+    { icon: "bi-bar-chart", label: "Analytics", link: "/analytics" },
   ];
 
   const accountMenu = [
