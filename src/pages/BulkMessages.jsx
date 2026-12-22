@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import "../styles/BulkMessages.css";
 
@@ -27,7 +26,7 @@ async function apiRequest(path, options = {}) {
       data.message ||
         (response.status === 401
           ? "Please log in again."
-          : `Request failed (${response.status}).`)
+          : `Request failed (${response.status}).`),
     );
   }
 
@@ -114,7 +113,7 @@ function BulkMessages() {
 
     if (results[0].status === "fulfilled") {
       setContacts(
-        extractList(results[0].value, ["contacts", "items", "results"])
+        extractList(results[0].value, ["contacts", "items", "results"]),
       );
     } else {
       notify(`Unable to load contacts: ${results[0].reason.message}`, "error");
@@ -122,7 +121,7 @@ function BulkMessages() {
 
     if (results[1].status === "fulfilled") {
       setTemplates(
-        extractList(results[1].value, ["templates", "items", "results"])
+        extractList(results[1].value, ["templates", "items", "results"]),
       );
     }
 
@@ -149,7 +148,7 @@ function BulkMessages() {
     setSelectedContacts((previous) =>
       previous.includes(id)
         ? previous.filter((item) => item !== id)
-        : [...previous, id]
+        : [...previous, id],
     );
   };
 
@@ -171,7 +170,7 @@ function BulkMessages() {
     setCta((previous) =>
       previous.includes(value)
         ? previous.filter((item) => item !== value)
-        : [...previous, value]
+        : [...previous, value],
     );
   };
 
@@ -180,13 +179,11 @@ function BulkMessages() {
     setTemplateId(id);
 
     const selected = templates.find(
-      (template) => String(template.id) === String(id)
+      (template) => String(template.id) === String(id),
     );
 
     if (selected) {
-      setMessage(
-        selected.message || selected.content || selected.body || ""
-      );
+      setMessage(selected.message || selected.content || selected.body || "");
     }
   };
 
@@ -280,7 +277,7 @@ function BulkMessages() {
       notify(
         scheduleMode === "later"
           ? "Campaign saved with its scheduled date. WhatsApp delivery is not connected."
-          : "Bulk message campaign saved as a draft. No WhatsApp messages were sent."
+          : "Bulk message campaign saved as a draft. No WhatsApp messages were sent.",
       );
     } catch (error) {
       notify(error.message, "error");
@@ -303,7 +300,7 @@ function BulkMessages() {
 
     notify(
       "WhatsApp delivery is not connected yet. No messages have been sent. Use Save as Draft to store this campaign.",
-      "error"
+      "error",
     );
   };
 
@@ -322,21 +319,18 @@ function BulkMessages() {
     ];
 
     const found = spamWords.filter((word) =>
-      message.toLowerCase().includes(word)
+      message.toLowerCase().includes(word),
     );
 
     notify(
       found.length
         ? `Review these potentially spam-like phrases: ${found.join(", ")}`
         : "No obvious spam-like phrases found. This is only a basic text check.",
-      found.length ? "error" : "success"
+      found.length ? "error" : "success",
     );
   };
 
-  const previewMessage = message.replace(
-    /\{\{name\}\}/g,
-    "Customer"
-  );
+  const previewMessage = message.replace(/\{\{name\}\}/g, "Customer");
 
   return (
     <div className="bulk-app">
@@ -364,23 +358,41 @@ function BulkMessages() {
         <p className="bulk-menu-label">Workspace</p>
 
         <nav className="bulk-nav">
-          <a href="/dashboard"><i className="bi bi-grid" /> Dashboard</a>
-          <a href="/inbox"><i className="bi bi-chat-left-text" /> Inbox</a>
-          <a href="/contacts"><i className="bi bi-people" /> Contacts</a>
+          <a href="/dashboard">
+            <i className="bi bi-grid" /> Dashboard
+          </a>
+          <a href="/inbox">
+            <i className="bi bi-chat-left-text" /> Inbox
+          </a>
+          <a href="/contacts">
+            <i className="bi bi-people" /> Contacts
+          </a>
           <a href="/bulk-messages" className="active">
             <i className="bi bi-send" /> Bulk Messages
           </a>
-          <a href="/scheduler"><i className="bi bi-calendar3" /> Scheduler</a>
-          <a href="/campaigns"><i className="bi bi-megaphone" /> Campaigns</a>
-          <a href="/templates"><i className="bi bi-file-earmark-text" /> Templates</a>
-          <a href="/ai-assistant"><i className="bi bi-stars" /> AI Assistant</a>
-          <a href="/analytics"><i className="bi bi-bar-chart" /> Analytics</a>
+          <a href="/scheduler">
+            <i className="bi bi-calendar3" /> Scheduler
+          </a>
+          <a href="/campaigns">
+            <i className="bi bi-megaphone" /> Campaigns
+          </a>
+          <a href="/templates">
+            <i className="bi bi-file-earmark-text" /> Templates
+          </a>
+          <a href="/ai-assistant">
+            <i className="bi bi-stars" /> AI Assistant
+          </a>
+          <a href="/analytics">
+            <i className="bi bi-bar-chart" /> Analytics
+          </a>
         </nav>
 
         <p className="bulk-menu-label">Account</p>
 
         <nav className="bulk-nav">
-          <a href="/settings"><i className="bi bi-gear" /> Settings</a>
+          <a href="/settings">
+            <i className="bi bi-gear" /> Settings
+          </a>
         </nav>
 
         <div className="bulk-upgrade">
@@ -422,8 +434,12 @@ function BulkMessages() {
 
             {showProfileMenu && (
               <div className="bulk-profile-menu">
-                <a href="/settings"><i className="bi bi-gear" /> Settings</a>
-                <a href="/"><i className="bi bi-box-arrow-right" /> Logout</a>
+                <a href="/settings">
+                  <i className="bi bi-gear" /> Settings
+                </a>
+                <a href="/">
+                  <i className="bi bi-box-arrow-right" /> Logout
+                </a>
               </div>
             )}
           </div>
@@ -431,15 +447,25 @@ function BulkMessages() {
 
         <section className="bulk-content">
           <div className="bulk-hero">
-            <h2><i className="bi bi-stars" /> Create a Bulk Message</h2>
+            <h2>
+              <i className="bi bi-stars" /> Create a Bulk Message
+            </h2>
             <p>
-              Prepare personalised WhatsApp messages for your customers.
-              Select contacts, customise your message and save your campaign.
+              Prepare personalised WhatsApp messages for your customers. Select
+              contacts, customise your message and save your campaign.
             </p>
             <div className="bulk-hero-stats">
-              <span><i className="bi bi-people" /> {contacts.length} Contacts</span>
-              <span><i className="bi bi-check-circle" /> {selectedContacts.length} Selected</span>
-              <span><i className="bi bi-file-earmark-text" /> {templates.length} Templates</span>
+              <span>
+                <i className="bi bi-people" /> {contacts.length} Contacts
+              </span>
+              <span>
+                <i className="bi bi-check-circle" /> {selectedContacts.length}{" "}
+                Selected
+              </span>
+              <span>
+                <i className="bi bi-file-earmark-text" /> {templates.length}{" "}
+                Templates
+              </span>
             </div>
           </div>
 
@@ -459,7 +485,9 @@ function BulkMessages() {
           <section className="bulk-card">
             <div className="bulk-card-heading">
               <div>
-                <h2><i className="bi bi-pencil-square" /> Message Composer</h2>
+                <h2>
+                  <i className="bi bi-pencil-square" /> Message Composer
+                </h2>
                 <p>Create your message and personalise it for each contact.</p>
               </div>
             </div>
@@ -493,7 +521,7 @@ function BulkMessages() {
                     >
                       {item}
                     </button>
-                  )
+                  ),
                 )}
               </div>
             </div>
@@ -531,18 +559,21 @@ function BulkMessages() {
             <div className="bulk-field">
               <label>Call-to-action options</label>
               <div className="bulk-cta-list">
-                {["Reply YES", "Call Now", "Visit Website", "Book Appointment"].map(
-                  (item) => (
-                    <button
-                      type="button"
-                      key={item}
-                      className={cta.includes(item) ? "selected" : ""}
-                      onClick={() => addCta(item)}
-                    >
-                      {item}
-                    </button>
-                  )
-                )}
+                {[
+                  "Reply YES",
+                  "Call Now",
+                  "Visit Website",
+                  "Book Appointment",
+                ].map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    className={cta.includes(item) ? "selected" : ""}
+                    onClick={() => addCta(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -624,7 +655,9 @@ function BulkMessages() {
             )}
 
             <div className="bulk-field">
-              <label htmlFor="bulkMedia">Attach a file name for your draft</label>
+              <label htmlFor="bulkMedia">
+                Attach a file name for your draft
+              </label>
               <input
                 id="bulkMedia"
                 type="text"
@@ -633,7 +666,8 @@ function BulkMessages() {
                 placeholder="Optional attachment name"
               />
               <small className="bulk-help">
-                File uploading and WhatsApp media delivery are not connected yet.
+                File uploading and WhatsApp media delivery are not connected
+                yet.
               </small>
             </div>
           </section>
@@ -642,7 +676,9 @@ function BulkMessages() {
           <section className="bulk-card">
             <div className="bulk-card-heading">
               <div>
-                <h2><i className="bi bi-phone" /> WhatsApp Live Preview</h2>
+                <h2>
+                  <i className="bi bi-phone" /> WhatsApp Live Preview
+                </h2>
                 <p>Preview how your message text will look.</p>
               </div>
             </div>
@@ -682,7 +718,9 @@ function BulkMessages() {
           <section className="bulk-card">
             <div className="bulk-card-heading">
               <div>
-                <h2><i className="bi bi-calendar-check" /> When to send</h2>
+                <h2>
+                  <i className="bi bi-calendar-check" /> When to send
+                </h2>
                 <p>Choose when you intend to send this campaign.</p>
               </div>
             </div>
@@ -734,8 +772,8 @@ function BulkMessages() {
 
             <div className="bulk-info">
               <i className="bi bi-info-circle" />
-              Saving a campaign does not send WhatsApp messages. Actual
-              delivery requires WhatsApp Cloud API integration.
+              Saving a campaign does not send WhatsApp messages. Actual delivery
+              requires WhatsApp Cloud API integration.
             </div>
 
             <div className="bulk-actions">
@@ -761,7 +799,9 @@ function BulkMessages() {
           <section className="bulk-card">
             <div className="bulk-card-heading bulk-contact-heading">
               <div>
-                <h2><i className="bi bi-people" /> Select Contacts & Leads</h2>
+                <h2>
+                  <i className="bi bi-people" /> Select Contacts & Leads
+                </h2>
                 <p>Choose the recipients for your campaign.</p>
               </div>
 
@@ -845,7 +885,9 @@ function BulkMessages() {
           <section className="bulk-card">
             <div className="bulk-card-heading">
               <div>
-                <h2><i className="bi bi-send" /> Send Bulk Messages</h2>
+                <h2>
+                  <i className="bi bi-send" /> Send Bulk Messages
+                </h2>
                 <p>Review your selection before attempting delivery.</p>
               </div>
             </div>
@@ -905,7 +947,9 @@ function BulkMessages() {
       {showAddContact && (
         <div className="bulk-modal">
           <form className="bulk-modal-box" onSubmit={addContact}>
-            <h2><i className="bi bi-person-plus" /> Add New Contact</h2>
+            <h2>
+              <i className="bi bi-person-plus" /> Add New Contact
+            </h2>
 
             <div className="bulk-field">
               <label htmlFor="newContactName">Name</label>
@@ -951,11 +995,16 @@ function BulkMessages() {
                   })
                 }
               >
-                {["Telugu", "Hindi", "English", "Marathi", "Gujarati", "Tamil"].map(
-                  (language) => (
-                    <option key={language}>{language}</option>
-                  )
-                )}
+                {[
+                  "Telugu",
+                  "Hindi",
+                  "English",
+                  "Marathi",
+                  "Gujarati",
+                  "Tamil",
+                ].map((language) => (
+                  <option key={language}>{language}</option>
+                ))}
               </select>
             </div>
 

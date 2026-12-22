@@ -1,17 +1,19 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom';
+import { AuthProvider, RequireAuth } from "./auth";
 
-import { AuthProvider, RequireAuth } from './auth';
-
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Inbox from './pages/Inbox';
-import AppLayout from './layouts/AppLayout';
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Inbox from "./pages/Inbox";
+import AppLayout from "./layouts/AppLayout";
+import AnalyticsPage from "./pages/AnalyticsPage/AnalyticsPage";
+import TemplatesPage from "./pages/TemplatesPage/TemplatesPage";
+import ContactsPage from "./pages/ContactsPage/ContactsPage";
+import CampaignsPage from "./pages/CampaignsPage/CampaignsPage";
+import BulkMessages from "./pages/BulkMessages";
+import SchedulerPage from "./pages/SchedulerPage/SchedulerPage";
+import SupportPage from "./pages/SupportPage/SupportPage";
+import SettingsPage from "./pages/SettingsPage/SettingsPage";
 
 function ComingSoon({ title }) {
   return (
@@ -21,13 +23,11 @@ function ComingSoon({ title }) {
           ✦
         </div>
 
-        <h2 className="text-2xl font-bold text-slate-800">
-          {title}
-        </h2>
+        <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
 
         <p className="mt-2 text-sm leading-6 text-slate-500">
-          This feature is currently under development.
-          It will be available soon.
+          This feature is currently under development. It will be available
+          soon.
         </p>
       </div>
     </div>
@@ -39,7 +39,6 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-
           {/* Public routes */}
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
@@ -47,57 +46,28 @@ export default function App() {
           {/* Protected application routes */}
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
-
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/inbox" element={<Inbox />} />
 
-              <Route
-                path="/templates"
-                element={<ComingSoon title="Templates" />}
-              />
+              <Route path="/templates" element={<TemplatesPage />} />
 
-              <Route
-                path="/contacts"
-                element={<ComingSoon title="Contacts" />}
-              />
+              <Route path="/contacts" element={<ContactsPage />} />
 
-              <Route
-                path="/campaigns"
-                element={<ComingSoon title="Campaigns" />}
-              />
+              <Route path="/campaigns" element={<CampaignsPage />} />
 
-              <Route
-                path="/bulk-messages"
-                element={<ComingSoon title="Bulk Messages" />}
-              />
+              <Route path="/bulk-messages" element={<BulkMessages />} />
 
-              <Route
-                path="/scheduler"
-                element={<ComingSoon title="Scheduler" />}
-              />
+              <Route path="/scheduler" element={<SchedulerPage />} />
 
-              <Route
-                path="/support"
-                element={<ComingSoon title="Support" />}
-              />
+              <Route path="/support" element={<SupportPage />} />
 
-              <Route
-                path="/analytics"
-                element={<ComingSoon title="Analytics" />}
-              />
+              <Route path="/analytics" element={<AnalyticsPage />} />
 
-              <Route
-                path="/settings"
-                element={<ComingSoon title="Settings" />}
-              />
-
+              <Route path="/settings" element={<SettingsPage />} />
             </Route>
 
             {/* Other account flows, outside the application layout */}
-            <Route
-              path="/payment"
-              element={<ComingSoon title="Payment" />}
-            />
+            <Route path="/payment" element={<ComingSoon title="Payment" />} />
 
             <Route
               path="/verify-phone"
@@ -111,11 +81,7 @@ export default function App() {
           </Route>
 
           {/* Unknown route */}
-          <Route
-            path="*"
-            element={<Navigate to="/dashboard" replace />}
-          />
-
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

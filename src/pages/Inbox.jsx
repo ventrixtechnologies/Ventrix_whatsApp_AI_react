@@ -1,22 +1,21 @@
-
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api } from '../api';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../api";
 
 const DEMO = [
   {
-    phone: '+919800000001',
-    name: 'Ravi Kumar',
-    first: 'Hi, I saw your offer. Can I get details?',
+    phone: "+919800000001",
+    name: "Ravi Kumar",
+    first: "Hi, I saw your offer. Can I get details?",
   },
   {
-    phone: '+919800000002',
-    name: 'Priya',
-    first: 'Price enna?',
+    phone: "+919800000002",
+    name: "Priya",
+    first: "Price enna?",
   },
   {
-    phone: '+919800000003',
-    name: 'Arun',
-    first: 'Demo venum',
+    phone: "+919800000003",
+    name: "Arun",
+    first: "Demo venum",
   },
 ];
 
@@ -26,22 +25,20 @@ export default function Inbox() {
   const [current, setCurrent] = useState(null);
 
   const [autoOn, setAutoOn] = useState(false);
-  const [autoText, setAutoText] = useState('');
-  const [note, setNote] = useState('');
+  const [autoText, setAutoText] = useState("");
+  const [note, setNote] = useState("");
 
-  const [draft, setDraft] = useState('');
-  const [simText, setSimText] = useState('');
-  const [simHint, setSimHint] = useState('');
+  const [draft, setDraft] = useState("");
+  const [simText, setSimText] = useState("");
+  const [simHint, setSimHint] = useState("");
 
   const [demoVisible, setDemoVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
 
-  const isDemo = (phone) =>
-    DEMO.some((item) => item.phone === phone);
+  const isDemo = (phone) => DEMO.some((item) => item.phone === phone);
 
-  const labelFor = (phone) =>
-    names[phone] || phone;
+  const labelFor = (phone) => names[phone] || phone;
 
   const conversations = useMemo(() => {
     const latest = new Map();
@@ -51,19 +48,19 @@ export default function Inbox() {
     });
 
     return [...latest.values()].sort((a, b) =>
-      String(b.createdAt).localeCompare(String(a.createdAt))
+      String(b.createdAt).localeCompare(String(a.createdAt)),
     );
   }, [messages]);
 
   const chatMessages = useMemo(
     () => messages.filter((message) => message.phone === current),
-    [messages, current]
+    [messages, current],
   );
 
   // Load conversations from the backend.
   const loadMessages = useCallback(async () => {
     try {
-      const result = await api('/inbox/messages');
+      const result = await api("/inbox/messages");
       setMessages(result.messages || []);
     } catch (err) {
       setNote(err.message);
@@ -79,14 +76,14 @@ export default function Inbox() {
     const initialize = async () => {
       try {
         const [auto, contacts] = await Promise.all([
-          api('/inbox/auto-reply'),
-          api('/inbox/contacts'),
+          api("/inbox/auto-reply"),
+          api("/inbox/contacts"),
         ]);
 
         if (!active) return;
 
         setAutoOn(Boolean(auto.enabled));
-        setAutoText(auto.text || '');
+        setAutoText(auto.text || "");
 
         const contactNames = {};
 
@@ -104,15 +101,15 @@ export default function Inbox() {
       }
 
       try {
-        await api('/inbox/demo/clear', {
-          method: 'POST',
+        await api("/inbox/demo/clear", {
+          method: "POST",
           body: { phones: [] },
         });
 
         if (active) setDemoVisible(true);
       } catch (err) {
         if (active) {
-          console.warn('Demo initialization unavailable:', err.message);
+          console.warn("Demo initialization unavailable:", err.message);
         }
       }
 
@@ -132,8 +129,8 @@ export default function Inbox() {
   }, [loadMessages]);
 
   const simulate = (phone, text) =>
-    api('/inbox/simulate', {
-      method: 'POST',
+    api("/inbox/simulate", {
+      method: "POST",
       body: { phone, text },
     });
 
@@ -155,15 +152,15 @@ export default function Inbox() {
     setBusy(true);
 
     try {
-      await api('/inbox/send', {
-        method: 'POST',
+      await api("/inbox/send", {
+        method: "POST",
         body: {
           phone: current,
           text,
         },
       });
 
-      setDraft('');
+      setDraft("");
       await loadMessages();
     } catch (err) {
       window.alert(err.message);
@@ -174,47 +171,45 @@ export default function Inbox() {
 
   const saveAutoReply = async () => {
     try {
-      await api('/inbox/auto-reply', {
-        method: 'PUT',
+      await api("/inbox/auto-reply", {
+        method: "PUT",
         body: {
           enabled: autoOn,
           text: autoText,
         },
       });
 
-      setNote('Saved');
+      setNote("Saved");
     } catch (err) {
       setNote(err.message);
     }
   };
 
   const sendAsCustomer = async (value) => {
-    const text = (value || '').trim();
+    const text = (value || "").trim();
 
     if (!text || busy) return;
 
     setBusy(true);
 
-    const target = isDemo(current)
-      ? current
-      : DEMO[0].phone;
+    const target = isDemo(current) ? current : DEMO[0].phone;
 
     try {
       const result = await simulate(target, text);
 
       setCurrent(target);
       setChatOpen(true);
-      setSimText('');
+      setSimText("");
 
       setSimHint(
         result.autoReplied
           ? `Auto-reply sent to ${labelFor(target)}.`
-          : 'No auto-reply sent. Turn Auto-reply ON and save a message first.'
+          : "No auto-reply sent. Turn Auto-reply ON and save a message first.",
       );
 
       await loadMessages();
     } catch (err) {
-      setSimHint(err.message || 'Could not simulate.');
+      setSimHint(err.message || "Could not simulate.");
     } finally {
       setBusy(false);
     }
@@ -230,24 +225,22 @@ export default function Inbox() {
         await simulate(item.phone, item.first);
       }
 
-      setSimHint(
-        'Demo contacts loaded. Tap a chat to see the auto-reply.'
-      );
+      setSimHint("Demo contacts loaded. Tap a chat to see the auto-reply.");
 
       await loadMessages();
     } catch (err) {
-      setSimHint(err.message || 'Could not load demo.');
+      setSimHint(err.message || "Could not load demo.");
     } finally {
       setBusy(false);
     }
   };
 
   const clearDemo = async () => {
-    if (!window.confirm('Delete all demo chats?')) return;
+    if (!window.confirm("Delete all demo chats?")) return;
 
     try {
-      await api('/inbox/demo/clear', {
-        method: 'POST',
+      await api("/inbox/demo/clear", {
+        method: "POST",
         body: {
           phones: DEMO.map((item) => item.phone),
         },
@@ -258,21 +251,19 @@ export default function Inbox() {
         setChatOpen(false);
       }
 
-      setSimHint('Demo chats cleared.');
+      setSimHint("Demo chats cleared.");
 
       await loadMessages();
     } catch (err) {
-      setSimHint(err.message || 'Could not clear.');
+      setSimHint(err.message || "Could not clear.");
     }
   };
 
   return (
     <section className="grid gap-4 p-3 sm:p-6">
-
       {/* AUTO REPLY */}
       {!chatOpen && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <input
               type="checkbox"
@@ -299,29 +290,23 @@ export default function Inbox() {
             Save
           </button>
 
-          {note && (
-            <span className="text-xs text-slate-500">
-              {note}
-            </span>
-          )}
+          {note && <span className="text-xs text-slate-500">{note}</span>}
         </div>
       )}
 
       {/* DEMO PANEL */}
       {demoVisible && !chatOpen && (
         <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-blue-50 to-violet-50 p-4">
-
           <h2 className="text-sm font-bold text-blue-700">
             ▶ Live auto-reply demo
           </h2>
 
           <p className="mb-3 mt-1 text-xs text-slate-500">
-            Pretend a customer is messaging you, and watch the
-            auto-reply go out. Demo chats are marked (Demo).
+            Pretend a customer is messaging you, and watch the auto-reply go
+            out. Demo chats are marked (Demo).
           </p>
 
           <div className="flex flex-wrap gap-2">
-
             <button
               disabled={busy}
               onClick={loadDemo}
@@ -336,17 +321,13 @@ export default function Inbox() {
             >
               Clear demo
             </button>
-
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-
             <input
               value={simText}
               onChange={(e) => setSimText(e.target.value)}
-              onKeyDown={(e) =>
-                e.key === 'Enter' && sendAsCustomer(simText)
-              }
+              onKeyDown={(e) => e.key === "Enter" && sendAsCustomer(simText)}
               placeholder="Type as the customer..."
               className="min-w-[180px] flex-1 rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
             />
@@ -358,11 +339,10 @@ export default function Inbox() {
             >
               Send as customer
             </button>
-
           </div>
 
           <div className="mt-2 flex flex-wrap gap-2">
-            {['hi', 'price', 'demo venum'].map((quick) => (
+            {["hi", "price", "demo venum"].map((quick) => (
               <button
                 key={quick}
                 onClick={() => sendAsCustomer(quick)}
@@ -373,25 +353,18 @@ export default function Inbox() {
             ))}
           </div>
 
-          {simHint && (
-            <p className="mt-2 text-xs text-slate-600">
-              {simHint}
-            </p>
-          )}
-
+          {simHint && <p className="mt-2 text-xs text-slate-600">{simHint}</p>}
         </div>
       )}
 
       {/* CONVERSATIONS AND CHAT */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-
         {/* CONVERSATION LIST */}
         <section
           className={`min-h-[300px] rounded-2xl border border-slate-200 bg-white p-3 shadow-sm ${
-            chatOpen ? 'hidden lg:block' : 'block'
+            chatOpen ? "hidden lg:block" : "block"
           }`}
         >
-
           <h2 className="mb-2 px-2 text-sm font-bold text-[#172b4d]">
             Conversations
           </h2>
@@ -403,8 +376,8 @@ export default function Inbox() {
                 onClick={() => openConversation(message.phone)}
                 className={`mb-1 block w-full overflow-hidden rounded-xl border-b border-slate-100 p-3 text-left ${
                   message.phone === current
-                    ? 'bg-emerald-50 shadow-[inset_3px_0_#128c7e]'
-                    : 'hover:bg-slate-50'
+                    ? "bg-emerald-50 shadow-[inset_3px_0_#128c7e]"
+                    : "hover:bg-slate-50"
                 }`}
               >
                 <span className="block truncate text-sm font-bold text-[#172b4d]">
@@ -417,21 +390,17 @@ export default function Inbox() {
               </button>
             ))
           ) : (
-            <p className="p-3 text-sm text-slate-500">
-              No messages yet.
-            </p>
+            <p className="p-3 text-sm text-slate-500">No messages yet.</p>
           )}
         </section>
 
         {/* CHAT WINDOW */}
         <section
           className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${
-            chatOpen ? 'block' : 'hidden lg:block'
+            chatOpen ? "block" : "hidden lg:block"
           }`}
         >
-
           <div className="flex min-h-10 items-center gap-3">
-
             <button
               onClick={closeConversation}
               className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-lg lg:hidden"
@@ -441,48 +410,42 @@ export default function Inbox() {
 
             <div>
               <h2 className="text-sm font-bold text-[#172b4d]">
-                {current ? labelFor(current) : 'Select a conversation'}
+                {current ? labelFor(current) : "Select a conversation"}
               </h2>
 
               {current && names[current] && (
-                <p className="mt-1 text-xs text-slate-500">
-                  {current}
-                </p>
+                <p className="mt-1 text-xs text-slate-500">{current}</p>
               )}
             </div>
           </div>
 
           <div className="my-3 flex h-[min(55vh,520px)] min-h-[280px] flex-col gap-2 overflow-y-auto rounded-xl bg-[#e5ddd5] p-3">
-
             {chatMessages.map((message, index) => (
               <div
                 key={`${message.createdAt}-${index}`}
                 className={`max-w-[78%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 text-sm leading-6 shadow-sm ${
-                  message.direction === 'OUT'
-                    ? 'self-end bg-[#dcf8c6]'
-                    : 'self-start bg-white'
+                  message.direction === "OUT"
+                    ? "self-end bg-[#dcf8c6]"
+                    : "self-start bg-white"
                 }`}
               >
                 <p>{message.text}</p>
 
                 <small className="mt-1 block text-right text-[10px] text-slate-500">
-                  {new Date(message.createdAt).toLocaleString('en-IN')}
-                  {message.isAuto ? ' · auto' : ''}
+                  {new Date(message.createdAt).toLocaleString("en-IN")}
+                  {message.isAuto ? " · auto" : ""}
                 </small>
               </div>
             ))}
           </div>
 
           <div className="flex gap-2">
-
             <input
               type="text"
               maxLength={1000}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) =>
-                e.key === 'Enter' && sendReply()
-              }
+              onKeyDown={(e) => e.key === "Enter" && sendReply()}
               placeholder="Type a message..."
               className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-3 text-sm outline-none focus:border-teal-600"
             />
@@ -494,7 +457,6 @@ export default function Inbox() {
             >
               Send
             </button>
-
           </div>
         </section>
       </div>

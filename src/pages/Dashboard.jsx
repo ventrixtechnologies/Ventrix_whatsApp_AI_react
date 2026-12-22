@@ -1,76 +1,69 @@
-import { Link } from 'react-router-dom';
 const stats = [
   {
-    title: 'Total Messages',
-    value: '12,458',
-    change: '+12.5%',
-    icon: '✉',
+    title: "Total Messages",
+    value: "12,458",
+    change: "+12.5%",
+    icon: "✉",
   },
   {
-    title: 'Active Contacts',
-    value: '3,245',
-    change: '+8.2%',
-    icon: '♙',
+    title: "Active Contacts",
+    value: "3,245",
+    change: "+8.2%",
+    icon: "♙",
   },
   {
-    title: 'Campaigns',
-    value: '24',
-    change: '+4.3%',
-    icon: '◉',
+    title: "Campaigns",
+    value: "24",
+    change: "+4.3%",
+    icon: "◉",
   },
   {
-    title: 'Response Rate',
-    value: '94.8%',
-    change: '+6.1%',
-    icon: '↗',
+    title: "Response Rate",
+    value: "94.8%",
+    change: "+6.1%",
+    icon: "↗",
   },
 ];
 
 const activity = [
   {
-    title: 'New campaign created',
-    description: 'Summer Sale Campaign',
-    time: '10 minutes ago',
-    icon: '◉',
+    title: "New campaign created",
+    description: "Summer Sale Campaign",
+    time: "10 minutes ago",
+    icon: "◉",
   },
   {
-    title: 'New contact added',
-    description: 'Rahul Sharma',
-    time: '30 minutes ago',
-    icon: '♙',
+    title: "New contact added",
+    description: "Rahul Sharma",
+    time: "30 minutes ago",
+    icon: "♙",
   },
   {
-    title: 'Message delivered',
-    description: 'Campaign message delivered successfully',
-    time: '1 hour ago',
-    icon: '✓',
+    title: "Message delivered",
+    description: "Campaign message delivered successfully",
+    time: "1 hour ago",
+    icon: "✓",
   },
   {
-    title: 'Campaign completed',
-    description: 'Welcome Campaign',
-    time: '2 hours ago',
-    icon: '★',
+    title: "Campaign completed",
+    description: "Welcome Campaign",
+    time: "2 hours ago",
+    icon: "★",
   },
 ];
 
 export default function Dashboard() {
   return (
     <section className="space-y-6 p-4 sm:p-8">
-
       {/* WELCOME */}
       <div className="rounded-2xl bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-600 p-6 text-white shadow-lg sm:p-8">
+        <p className="text-sm font-medium text-emerald-100">Welcome back,</p>
 
-        <p className="text-sm font-medium text-emerald-100">
-          Welcome back,
-        </p>
-
-        <h2 className="mt-2 text-3xl font-extrabold">
-          Ventrix User!
-        </h2>
+        <h2 className="mt-2 text-3xl font-extrabold">Ventrix User!</h2>
 
         <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-50">
-          Manage your WhatsApp conversations, campaigns and
-          customer engagement from one place.
+          Manage your WhatsApp conversations, campaigns and customer engagement
+          from one place.
         </p>
 
         <a
@@ -83,7 +76,6 @@ export default function Dashboard() {
 
       {/* STATISTICS */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
         {stats.map((stat) => (
           <div
             key={stat.title}
@@ -108,15 +100,12 @@ export default function Dashboard() {
             </p>
           </div>
         ))}
-
       </div>
 
       {/* CHART AND ACTIVITY */}
       <div className="grid gap-6 xl:grid-cols-3">
-
         {/* CHART */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-2">
-
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold text-[#172b4d]">
@@ -153,13 +142,7 @@ export default function Dashboard() {
               ))}
 
               <defs>
-                <linearGradient
-                  id="chartGradient"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
+                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#0d9488" stopOpacity="0.3" />
                   <stop offset="100%" stopColor="#0d9488" stopOpacity="0.02" />
                 </linearGradient>
@@ -199,7 +182,7 @@ export default function Dashboard() {
                 />
               ))}
 
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(
+              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
                 (day, index) => (
                   <text
                     key={day}
@@ -211,7 +194,7 @@ export default function Dashboard() {
                   >
                     {day}
                   </text>
-                )
+                ),
               )}
             </svg>
           </div>
@@ -219,19 +202,13 @@ export default function Dashboard() {
 
         {/* RECENT ACTIVITY */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-lg font-bold text-[#172b4d]">Recent Activity</h3>
 
-          <h3 className="text-lg font-bold text-[#172b4d]">
-            Recent Activity
-          </h3>
-
-          <p className="mt-1 text-xs text-slate-500">
-            Latest account updates
-          </p>
+          <p className="mt-1 text-xs text-slate-500">Latest account updates</p>
 
           <div className="mt-5 space-y-5">
             {activity.map((item) => (
               <div key={item.title} className="flex gap-3">
-
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 font-bold text-emerald-700">
                   {item.icon}
                 </div>
@@ -245,9 +222,7 @@ export default function Dashboard() {
                     {item.description}
                   </p>
 
-                  <p className="mt-1 text-[10px] text-slate-400">
-                    {item.time}
-                  </p>
+                  <p className="mt-1 text-[10px] text-slate-400">{item.time}</p>
                 </div>
               </div>
             ))}
@@ -257,10 +232,7 @@ export default function Dashboard() {
 
       {/* QUICK ACTIONS */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-
-        <h3 className="text-lg font-bold text-[#172b4d]">
-          Quick Actions
-        </h3>
+        <h3 className="text-lg font-bold text-[#172b4d]">Quick Actions</h3>
 
         <p className="mt-1 text-xs text-slate-500">
           Quickly access your important features.
@@ -268,10 +240,10 @@ export default function Dashboard() {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ['Open Inbox', '/inbox', '✉'],
-            ['Manage Contacts', '/contacts', '♙'],
-            ['Create Campaign', '/campaigns', '◉'],
-            ['View Analytics', '/analytics', '▥'],
+            ["Open Inbox", "/inbox", "✉"],
+            ["Manage Contacts", "/contacts", "♙"],
+            ["Create Campaign", "/campaigns", "◉"],
+            ["View Analytics", "/analytics", "▥"],
           ].map(([label, href, icon]) => (
             <a
               key={label}
@@ -282,9 +254,7 @@ export default function Dashboard() {
                 {icon}
               </span>
 
-              <span className="text-sm font-bold text-slate-700">
-                {label}
-              </span>
+              <span className="text-sm font-bold text-slate-700">{label}</span>
             </a>
           ))}
         </div>

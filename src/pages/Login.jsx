@@ -1,15 +1,14 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth";
 
-import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth';
-
-const TEST_OTP = '123456';
+const TEST_OTP = "123456";
 
 export default function Login() {
-  const [phone, setPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('phone');
-  const [error, setError] = useState('');
+  const [phone, setPhone] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState("phone");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const otpRef = useRef(null);
@@ -21,26 +20,24 @@ export default function Login() {
   // Redirect already logged-in users
   useEffect(() => {
     if (me) {
-      const requested = new URLSearchParams(
-        location.search
-      ).get('next');
+      const requested = new URLSearchParams(location.search).get("next");
 
       const allowedRoutes = [
-        '/dashboard',
-        '/inbox',
-        '/templates',
-        '/contacts',
-        '/campaigns',
-        '/bulk-messages',
-        '/scheduler',
-        '/support',
-        '/analytics',
-        '/settings',
+        "/dashboard",
+        "/inbox",
+        "/templates",
+        "/contacts",
+        "/campaigns",
+        "/bulk-messages",
+        "/scheduler",
+        "/support",
+        "/analytics",
+        "/settings",
       ];
 
       const destination = allowedRoutes.includes(requested)
         ? requested
-        : '/dashboard';
+        : "/dashboard";
 
       navigate(destination, { replace: true });
     }
@@ -48,7 +45,7 @@ export default function Login() {
 
   // Focus OTP field
   useEffect(() => {
-    if (step === 'otp') {
+    if (step === "otp") {
       otpRef.current?.focus();
     }
   }, [step]);
@@ -56,12 +53,12 @@ export default function Login() {
   // Temporary send OTP
   const sendCode = (event) => {
     event.preventDefault();
-    setError('');
+    setError("");
 
-    const cleanPhone = phone.replace(/\D/g, '');
+    const cleanPhone = phone.replace(/\D/g, "");
 
     if (cleanPhone.length !== 10) {
-      setError('Please enter a valid 10-digit WhatsApp number.');
+      setError("Please enter a valid 10-digit WhatsApp number.");
       return;
     }
 
@@ -69,8 +66,8 @@ export default function Login() {
 
     // No backend request is made
     setTimeout(() => {
-      setStep('otp');
-      setOtp('');
+      setStep("otp");
+      setOtp("");
       setBusy(false);
     }, 400);
   };
@@ -78,53 +75,48 @@ export default function Login() {
   // Temporary OTP verification
   const verifyCode = (event) => {
     event.preventDefault();
-    setError('');
+    setError("");
 
     if (otp.trim() !== TEST_OTP) {
-      setError('Incorrect OTP. For testing, enter 123456.');
+      setError("Incorrect OTP. For testing, enter 123456.");
       return;
     }
 
     setBusy(true);
 
-    const cleanPhone = phone.replace(/\D/g, '');
+    const cleanPhone = phone.replace(/\D/g, "");
 
     // Create local mock login session
     login(cleanPhone);
 
-    const requested = new URLSearchParams(
-      location.search
-    ).get('next');
+    const requested = new URLSearchParams(location.search).get("next");
 
     const allowedRoutes = [
-      '/dashboard',
-      '/inbox',
-      '/templates',
-      '/contacts',
-      '/campaigns',
-      '/bulk-messages',
-      '/scheduler',
-      '/support',
-      '/analytics',
-      '/settings',
+      "/dashboard",
+      "/inbox",
+      "/templates",
+      "/contacts",
+      "/campaigns",
+      "/bulk-messages",
+      "/scheduler",
+      "/support",
+      "/analytics",
+      "/settings",
     ];
 
     const destination = allowedRoutes.includes(requested)
       ? requested
-      : '/dashboard';
+      : "/dashboard";
 
     navigate(destination, { replace: true });
   };
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 lg:grid lg:grid-cols-2">
-
       {/* LEFT GREEN SECTION */}
 
       <aside className="hidden min-h-screen items-center justify-center bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-600 p-12 text-white lg:flex">
-
         <div className="w-full max-w-lg">
-
           {/* LOGO */}
 
           <div className="mb-8 flex h-[70px] w-[230px] items-center justify-center overflow-hidden rounded-xl bg-white">
@@ -142,7 +134,6 @@ export default function Login() {
           {/* CHAT PREVIEW */}
 
           <div className="mt-10 max-w-sm space-y-4 rounded-3xl border border-white/20 bg-white/10 p-6 shadow-2xl backdrop-blur">
-
             <p className="w-fit rounded-2xl rounded-bl-sm bg-white px-5 py-3 text-slate-700">
               Hi! What is the price?
             </p>
@@ -150,23 +141,17 @@ export default function Login() {
             <p className="ml-auto w-fit rounded-2xl rounded-br-sm bg-emerald-300 px-5 py-3 text-emerald-950">
               Our plan is ₹499 per month.
             </p>
-
           </div>
-
         </div>
-
       </aside>
 
       {/* RIGHT LOGIN SECTION */}
 
       <main className="flex min-h-screen items-center justify-center px-5 py-10">
-
         <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10">
-
           {/* CARD HEADER */}
 
           <div className="mb-10 flex items-center justify-between">
-
             <Link
               to="/"
               className="flex h-[55px] w-[180px] items-center justify-center overflow-hidden"
@@ -184,12 +169,9 @@ export default function Login() {
             >
               Back
             </Link>
-
           </div>
 
-          <h1 className="text-3xl font-bold text-slate-900">
-            Log in
-          </h1>
+          <h1 className="text-3xl font-bold text-slate-900">Log in</h1>
 
           <p className="mt-2 text-sm leading-6 text-slate-500">
             We send a one-time code to your WhatsApp number.
@@ -197,15 +179,9 @@ export default function Login() {
 
           {/* PHONE FORM */}
 
-          {step === 'phone' ? (
-
-            <form
-              className="mt-8 space-y-5"
-              onSubmit={sendCode}
-            >
-
+          {step === "phone" ? (
+            <form className="mt-8 space-y-5" onSubmit={sendCode}>
               <div>
-
                 <label
                   className="mb-3 block text-sm font-semibold text-slate-700"
                   htmlFor="phone"
@@ -221,16 +197,11 @@ export default function Login() {
                   placeholder="98765 43210"
                   value={phone}
                   onChange={(e) => {
-                    setPhone(
-                      e.target.value
-                        .replace(/\D/g, '')
-                        .slice(0, 10)
-                    );
+                    setPhone(e.target.value.replace(/\D/g, "").slice(0, 10));
                   }}
                   required
                   className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
                 />
-
               </div>
 
               <button
@@ -238,30 +209,20 @@ export default function Login() {
                 disabled={busy}
                 className="w-full rounded-xl bg-emerald-700 px-5 py-3.5 font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {busy ? 'Sending...' : 'Send code'}
+                {busy ? "Sending..." : "Send code"}
               </button>
-
             </form>
-
           ) : (
-
             /* OTP FORM */
 
-            <form
-              className="mt-8 space-y-5"
-              onSubmit={verifyCode}
-            >
-
+            <form className="mt-8 space-y-5" onSubmit={verifyCode}>
               <div>
-
                 <label
                   className="mb-3 block text-sm font-semibold text-slate-700"
                   htmlFor="otp"
                 >
-                  Code sent to{' '}
-                  <span className="font-normal text-slate-500">
-                    {phone}
-                  </span>
+                  Code sent to{" "}
+                  <span className="font-normal text-slate-500">{phone}</span>
                 </label>
 
                 <input
@@ -274,16 +235,11 @@ export default function Login() {
                   placeholder="6-digit code"
                   value={otp}
                   onChange={(e) =>
-                    setOtp(
-                      e.target.value
-                        .replace(/\D/g, '')
-                        .slice(0, 6)
-                    )
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
                   }
                   required
                   className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.5em] outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
                 />
-
               </div>
 
               <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -295,17 +251,16 @@ export default function Login() {
                 disabled={busy}
                 className="w-full rounded-xl bg-emerald-700 px-5 py-3.5 font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {busy ? 'Verifying...' : 'Verify and continue'}
+                {busy ? "Verifying..." : "Verify and continue"}
               </button>
 
               <div className="flex justify-between gap-3 text-sm font-semibold">
-
                 <button
                   type="button"
                   onClick={() => {
-                    setStep('phone');
-                    setOtp('');
-                    setError('');
+                    setStep("phone");
+                    setOtp("");
+                    setError("");
                   }}
                   className="text-slate-500 transition hover:text-emerald-700"
                 >
@@ -315,18 +270,15 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => {
-                    setOtp('');
-                    setError('');
+                    setOtp("");
+                    setError("");
                   }}
                   className="text-emerald-700 transition hover:text-emerald-900"
                 >
                   Clear OTP
                 </button>
-
               </div>
-
             </form>
-
           )}
 
           {/* ERROR MESSAGE */}
@@ -343,22 +295,16 @@ export default function Login() {
           {/* SIGNUP LINK */}
 
           <p className="mt-8 text-center text-sm text-slate-500">
-
-            New here?{' '}
-
+            New here?{" "}
             <Link
               to="/signup"
               className="font-bold text-emerald-700 hover:underline"
             >
               Create account
             </Link>
-
           </p>
-
         </section>
-
       </main>
-
     </div>
   );
 }

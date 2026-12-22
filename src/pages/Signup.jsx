@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "../styles/Signup.css";
 
@@ -61,7 +60,7 @@ export default function Signup() {
           business: formData.businessName.trim(),
           email: formData.email.trim(),
           phone: formData.phone.trim(),
-        })
+        }),
       );
 
       // Temporary frontend-only navigation.
@@ -76,11 +75,9 @@ export default function Signup() {
 
   return (
     <main className="signup-page">
-
       {/* LEFT SIDE */}
       <section className="signup-visual">
         <div className="visual-content">
-
           <div className="visual-heading">
             <h2>
               Manage WhatsApp
@@ -91,14 +88,13 @@ export default function Signup() {
             </h2>
 
             <p>
-              Reply instantly, follow up automatically, and turn more
-              enquiries into paying customers.
+              Reply instantly, follow up automatically, and turn more enquiries
+              into paying customers.
             </p>
           </div>
 
           {/* WHATSAPP CHAT PREVIEW */}
           <div className="whatsapp-preview">
-
             <div className="whatsapp-header">
               <div className="whatsapp-avatar">V</div>
 
@@ -109,7 +105,6 @@ export default function Signup() {
             </div>
 
             <div className="whatsapp-chat">
-
               <div className="chat-message incoming">
                 Hi! Do you provide home delivery?
               </div>
@@ -118,9 +113,7 @@ export default function Signup() {
                 Yes! We deliver across the city. What would you like to order?
               </div>
 
-              <div className="chat-message incoming">
-                What is the price?
-              </div>
+              <div className="chat-message incoming">What is the price?</div>
 
               <div className="chat-message outgoing">
                 Our complete plan is ₹499 per month.
@@ -131,7 +124,6 @@ export default function Signup() {
                 <span></span>
                 <span></span>
               </div>
-
             </div>
           </div>
 
@@ -156,15 +148,12 @@ export default function Signup() {
             </span>
             +32% Replies
           </div>
-
         </div>
       </section>
 
       {/* RIGHT SIDE */}
       <section className="signup-form-side">
-
         <div className="signup-card">
-
           <a href="/" className="signup-logo">
             <span className="logo-mark">V</span>
             <span>Ventrix AI</span>
@@ -178,13 +167,12 @@ export default function Signup() {
           <div className="signup-heading">
             <h1>Create your account</h1>
             <p>
-              Start managing your WhatsApp customers, campaigns,
-              and leads with AI.
+              Start managing your WhatsApp customers, campaigns, and leads with
+              AI.
             </p>
           </div>
 
           <form onSubmit={handleSubmit}>
-
             <div className="form-group">
               <label htmlFor="fullName">Full name</label>
               <input
@@ -263,22 +251,16 @@ export default function Signup() {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <i className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+                  <i
+                    className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
+                  ></i>
                 </button>
               </div>
             </div>
 
-            {error && (
-              <div className="signup-error">
-                {error}
-              </div>
-            )}
+            {error && <div className="signup-error">{error}</div>}
 
-            <button
-              type="submit"
-              className="signup-submit"
-              disabled={loading}
-            >
+            <button type="submit" className="signup-submit" disabled={loading}>
               {loading ? (
                 <>
                   <i className="fa-solid fa-spinner fa-spin"></i>
@@ -291,23 +273,18 @@ export default function Signup() {
                 </>
               )}
             </button>
-
           </form>
 
           <div className="plan-banner">
             <i className="fa-solid fa-lock"></i>
-            <span>
-              Growth Plan: ₹499/month · Full access · Cancel anytime
-            </span>
+            <span>Growth Plan: ₹499/month · Full access · Cancel anytime</span>
           </div>
 
           <p className="login-text">
             Already have an account? <a href="/login">Login</a>
           </p>
-
         </div>
       </section>
-
     </main>
   );
 }

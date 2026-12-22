@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiRequest } from "../../api";
+// import { apiRequest } from "../../api";
 
 const LINK_PREFIX = "https://chat.whatsapp.com/";
 const input =
