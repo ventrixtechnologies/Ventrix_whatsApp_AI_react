@@ -14,14 +14,20 @@ async function apiRequest(endpoint, body) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(
-      data.error || data.message || `Request failed with status ${response.status}`
+      data.error ||
+        data.message ||
+        `Request failed with status ${response.status}`,
     );
   }
   return data;
 }
 
 function ErrorBox({ message }) {
-  return message ? <div className="error-box" role="alert">{message}</div> : null;
+  return message ? (
+    <div className="error-box" role="alert">
+      {message}
+    </div>
+  ) : null;
 }
 
 function LoginForm({ onForgot }) {
@@ -34,10 +40,11 @@ function LoginForm({ onForgot }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (true) { // TEMP demo mode: remove when the backend is connected
-    window.location.href = "/dashboard";
-    return;
-  }
+    if (true) {
+      // TEMP demo mode: remove when the backend is connected
+      window.location.href = "/dashboard";
+      return;
+    }
     setError("");
     if (!email.trim() || !password) {
       setError("Please enter your email and password.");
@@ -45,9 +52,14 @@ function LoginForm({ onForgot }) {
     }
     setLoading(true);
     try {
-      const data = await apiRequest("/auth/login", { login: email.trim(), password });
+      const data = await apiRequest("/auth/login", {
+        login: email.trim(),
+        password,
+      });
       if (!data.user) {
-        throw new Error("Login succeeded, but the user profile was not returned.");
+        throw new Error(
+          "Login succeeded, but the user profile was not returned.",
+        );
       }
       localStorage.setItem(
         "selectedAccount",
@@ -56,7 +68,7 @@ function LoginForm({ onForgot }) {
           email: data.user.email || email.trim(),
           phone: data.user.phone || "",
           businessName: data.business?.name || "",
-        })
+        }),
       );
       navigate("/dashboard");
     } catch (err) {
@@ -112,7 +124,9 @@ function LoginForm({ onForgot }) {
         <ErrorBox message={error} />
 
         <button className="btn" type="submit" disabled={loading}>
-          <i className={`fas ${loading ? "fa-spinner fa-spin" : "fa-right-to-bracket"}`} />
+          <i
+            className={`fas ${loading ? "fa-spinner fa-spin" : "fa-right-to-bracket"}`}
+          />
           {loading ? "Logging in…" : "Login"}
         </button>
       </form>
@@ -144,7 +158,9 @@ function ForgotForm({ onBack }) {
       setSent(true);
       setEmail("");
     } catch (err) {
-      setError(err.message || "Unable to process your request. Please try again.");
+      setError(
+        err.message || "Unable to process your request. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -153,7 +169,9 @@ function ForgotForm({ onBack }) {
   return (
     <div>
       <h1>Reset Password</h1>
-      <p className="sub">Enter your registered email and we’ll send you a reset link.</p>
+      <p className="sub">
+        Enter your registered email and we’ll send you a reset link.
+      </p>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="resetEmail">Email</label>
@@ -170,15 +188,17 @@ function ForgotForm({ onBack }) {
         <ErrorBox message={error} />
 
         <button className="btn" type="submit" disabled={loading}>
-          <i className={`fas ${loading ? "fa-spinner fa-spin" : "fa-paper-plane"}`} />
+          <i
+            className={`fas ${loading ? "fa-spinner fa-spin" : "fa-paper-plane"}`}
+          />
           {loading ? "Sending…" : "Send Reset Link"}
         </button>
       </form>
 
       {sent && (
         <div className="success-box">
-          <i className="fas fa-circle-check" /> If an account exists for that email, a reset
-          link has been sent. Check your inbox.
+          <i className="fas fa-circle-check" /> If an account exists for that
+          email, a reset link has been sent. Check your inbox.
         </div>
       )}
 
@@ -197,57 +217,63 @@ export default function Login() {
 
   return (
     <div className="login-page">
-    <div className="page">
-      <div className="visual">
-        <div className="visual-inner">
-          <h2>Welcome back to Ventrix AI</h2>
-          <p>Login to manage your WhatsApp customers and campaigns.</p>
+      <div className="page">
+        <div className="visual">
+          <div className="visual-inner">
+            <h2>Welcome back to Ventrix AI</h2>
+            <p>Login to manage your WhatsApp customers and campaigns.</p>
 
-          <div className="phone">
-            <div className="phone-header">
-              <div className="phone-avatar">V</div>
-              <div>
-                <strong>Ventrix AI Assistant</strong>
-                <span>Online</span>
+            <div className="phone">
+              <div className="phone-header">
+                <div className="phone-avatar">V</div>
+                <div>
+                  <strong>Ventrix AI Assistant</strong>
+                  <span>Online</span>
+                </div>
               </div>
-            </div>
-            <div className="chat">
-              <div className="msg in" style={{ animationDelay: ".2s" }}>Hi! What is the price?</div>
-              <div className="msg out" style={{ animationDelay: ".9s" }}>Our plan is ₹499 per month.</div>
-              <div className="typing">
-                <span /><span /><span />
+              <div className="chat">
+                <div className="msg in" style={{ animationDelay: ".2s" }}>
+                  Hi! What is the price?
+                </div>
+                <div className="msg out" style={{ animationDelay: ".9s" }}>
+                  Our plan is ₹499 per month.
+                </div>
+                <div className="typing">
+                  <span />
+                  <span />
+                  <span />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="float-badge fb1">
-          <i className="fas fa-paper-plane" /> Campaign Sent
-        </div>
-        <div className="float-badge fb2">
-          <i className="fas fa-bullseye" /> New Lead
-        </div>
-      </div>
-
-      <div className="form-side">
-        <div className="login-card">
-          <div className="card-top">
-            <Link className="brand" to="/">
-              <img src="/logo.jpeg" alt="Ventrix AI" />
-            </Link>
-            <Link to="/" className="back-btn">
-              <i className="fas fa-arrow-left" /> Back
-            </Link>
+          <div className="float-badge fb1">
+            <i className="fas fa-paper-plane" /> Campaign Sent
           </div>
+          <div className="float-badge fb2">
+            <i className="fas fa-bullseye" /> New Lead
+          </div>
+        </div>
 
-          {view === "login" ? (
-            <LoginForm onForgot={() => setView("forgot")} />
-          ) : (
-            <ForgotForm onBack={() => setView("login")} />
-          )}
+        <div className="form-side">
+          <div className="login-card">
+            <div className="card-top">
+              <Link className="brand" to="/">
+                <img src="/logo.jpeg" alt="Ventrix AI" />
+              </Link>
+              <Link to="/" className="back-btn">
+                <i className="fas fa-arrow-left" /> Back
+              </Link>
+            </div>
+
+            {view === "login" ? (
+              <LoginForm onForgot={() => setView("forgot")} />
+            ) : (
+              <ForgotForm onBack={() => setView("login")} />
+            )}
+          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 }

@@ -1,82 +1,515 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css");
-.login-page{
-  --blue:#226db4;--blue-dark:#185a97;--blue-light:#eaf3fb;
-  --green:#25d366;--green-dark:#128c7e;--green-deep:#075e54;
-  --ink:#1b2a3a;--text:#4a5a6a;--muted:#68798a;
-  --bg:#f5f7fa;--white:#fff;--border:#dfe5ec;
-  --shadow:0 8px 24px rgba(27,42,58,.08);
+
+.login-page {
+  --blue: #226db4;
+  --blue-dark: #185a97;
+  --blue-light: #eaf3fb;
+  --green: #25d366;
+  --green-dark: #128c7e;
+  --green-deep: #075e54;
+  --ink: #1b2a3a;
+  --text: #4a5a6a;
+  --muted: #68798a;
+  --bg: #f5f7fa;
+  --white: #fff;
+  --border: #dfe5ec;
+  --shadow: 0 8px 24px rgba(27, 42, 58, .08);
 }
+
 .login-page .brand img {
   height: 56px;
   width: 180px;
   object-fit: cover;
   object-position: center;
 }
-:where(.login-page) *{margin:0;padding:0;box-sizing:border-box}
-.login-page{max-width:100%;overflow-x:hidden}
-.login-page{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6}
-:where(.login-page) a{text-decoration:none;color:inherit}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.95)}100%{opacity:1;transform:none}}
-@keyframes typing{0%,100%{opacity:.25}50%{opacity:1}}
-:where(.login-page) .page{display:grid;grid-template-columns:1fr;min-height:100vh}
-:where(.login-page) .visual{position:relative;overflow:hidden;display:none;background:linear-gradient(150deg,#075e54,#128c7e 55%,#25d366);color:#fff;padding:45px 35px;align-items:center;justify-content:center}
-:where(.login-page) .visual::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.1);filter:blur(55px);top:-70px;right:-50px;animation:float 8s ease-in-out infinite}
-:where(.login-page) .visual::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08);filter:blur(45px);bottom:-60px;left:-40px;animation:float 10s ease-in-out infinite reverse}
-:where(.login-page) .visual-inner{position:relative;z-index:2;max-width:380px;width:100%}
-:where(.login-page) .visual h2{color:#fff;font-size:clamp(21px,2.6vw,27px);line-height:1.25;margin-bottom:10px}
-:where(.login-page) .visual p{color:rgba(255,255,255,.85);font-size:13.5px;margin-bottom:24px}
-:where(.login-page) .phone{background:#fff;border-radius:22px;padding:15px;box-shadow:0 25px 60px rgba(0,0,0,.22);animation:float 6s ease-in-out infinite}
-:where(.login-page) .phone-header{display:flex;align-items:center;gap:10px;background:var(--green-deep);color:#fff;padding:11px 13px;border-radius:14px;margin-bottom:12px}
-:where(.login-page) .phone-avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--green-deep);display:grid;place-items:center;font-weight:800;font-size:13px}
-:where(.login-page) .phone-header strong{display:block;font-size:12px}
-:where(.login-page) .phone-header span{font-size:9px;opacity:.85}
-:where(.login-page) .chat{display:flex;flex-direction:column;gap:9px}
-:where(.login-page) .msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:12px;animation:popIn .6s ease both}
-:where(.login-page) .in{background:#f1f5f9;color:var(--text);align-self:flex-start;border-bottom-left-radius:5px}
-:where(.login-page) .out{background:#dcf8c6;color:#075e54;align-self:flex-end;border-bottom-right-radius:5px}
-:where(.login-page) .typing{display:flex;gap:5px;align-self:flex-start;background:#f1f5f9;padding:10px 13px;border-radius:14px}
-:where(.login-page) .typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1s infinite}
-:where(.login-page) .typing span:nth-child(2){animation-delay:.15s}
-:where(.login-page) .typing span:nth-child(3){animation-delay:.3s}
-:where(.login-page) .float-badge{position:absolute;display:flex;gap:9px;align-items:center;background:#fff;color:var(--ink);padding:10px 14px;border-radius:13px;box-shadow:0 15px 35px rgba(0,0,0,.16);font-size:11.5px;font-weight:700;animation:float 5s ease-in-out infinite}
-:where(.login-page) .float-badge i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:12px}
-:where(.login-page) .fb1{top:10%;right:5%}
-:where(.login-page) .fb1 i{background:var(--blue)}
-:where(.login-page) .fb2{bottom:12%;left:4%;animation-delay:1s}
-:where(.login-page) .fb2 i{background:var(--green-dark)}
-:where(.login-page) .form-side{display:grid;place-items:center;padding:35px 18px;background:var(--bg)}
-:where(.login-page) .login-card{width:100%;max-width:440px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:30px 28px;box-shadow:var(--shadow);animation:fadeUp .6s ease}
-:where(.login-page) .brand{display:flex;align-items:center;gap:10px}
-:where(.login-page) .brand img{display:block;height:40px;width:auto;max-width:90%}
-:where(.login-page) .card-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
-:where(.login-page) .back-btn{display:inline-flex;flex-shrink:0;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;border:1px solid var(--border);transition:.2s}
-:where(.login-page) .back-btn:hover{background:var(--blue-light);color:var(--blue);transform:translateX(-3px)}
-:where(.login-page) h1{color:var(--ink);font-size:22px;margin-bottom:6px}
-:where(.login-page) .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
-:where(.login-page) label{display:block;font-size:12px;font-weight:600;color:var(--ink);margin:12px 0 6px}
-:where(.login-page) .input-box{position:relative}
-:where(.login-page) input{width:100%;padding:12px 44px 12px 14px;border:1px solid var(--border);border-radius:9px;font-size:13.5px;outline:none;transition:.2s}
-:where(.login-page) input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(34,109,180,.12)}
-:where(.login-page) .eye-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;border-radius:8px}
-:where(.login-page) .eye-btn:hover{color:var(--blue);background:var(--blue-light)}
-:where(.login-page) .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;border:0;cursor:pointer;transition:.2s}
-:where(.login-page) .btn:hover{background:var(--blue-dark)}
-:where(.login-page) .btn:disabled{opacity:.65;cursor:not-allowed}
-:where(.login-page) .small{text-align:center;color:var(--muted);font-size:12.5px;margin-top:16px}
-:where(.login-page) .small a,:where(.login-page) .link-btn{color:var(--blue);font-weight:700}
-:where(.login-page) .link-btn{background:none;border:0;font-family:inherit;font-size:inherit;cursor:pointer}
-:where(.login-page) .forgot-row{text-align:right;margin-top:8px}
-:where(.login-page) .forgot-row .link-btn{font-size:12px}
-:where(.login-page) .forgot-row .link-btn:hover{text-decoration:underline}
-:where(.login-page) .success-box{margin-top:14px;background:#e7f9ef;border:1px solid rgba(37,211,102,.35);color:var(--green-dark);padding:12px 14px;border-radius:10px;font-size:12.5px;font-weight:600}
-:where(.login-page) .error-box{margin-top:14px;background:#fef3f2;border:1px solid #fecdca;color:#b42318;padding:12px 14px;border-radius:10px;font-size:12.5px;font-weight:600}
-@media(min-width:980px){
-:where(.login-page) .page{grid-template-columns:1.05fr 1fr}
-:where(.login-page) .visual{display:flex}
+
+:where(.login-page) * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box
 }
-@media(max-width:979px){
-:where(.login-page) .form-side{padding:45px 18px}
+
+.login-page {
+  max-width: 100%;
+  overflow-x: hidden
+}
+
+.login-page {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.6
+}
+
+:where(.login-page) a {
+  text-decoration: none;
+  color: inherit
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px)
+  }
+
+  to {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0)
+  }
+
+  50% {
+    transform: translateY(-12px)
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(.95)
+  }
+
+  100% {
+    opacity: 1;
+    transform: none
+  }
+}
+
+@keyframes typing {
+
+  0%,
+  100% {
+    opacity: .25
+  }
+
+  50% {
+    opacity: 1
+  }
+}
+
+:where(.login-page) .page {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100vh
+}
+
+:where(.login-page) .visual {
+  position: relative;
+  overflow: hidden;
+  display: none;
+  background: linear-gradient(150deg, #075e54, #128c7e 55%, #25d366);
+  color: #fff;
+  padding: 45px 35px;
+  align-items: center;
+  justify-content: center
+}
+
+:where(.login-page) .visual::before {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  filter: blur(55px);
+  top: -70px;
+  right: -50px;
+  animation: float 8s ease-in-out infinite
+}
+
+:where(.login-page) .visual::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  filter: blur(45px);
+  bottom: -60px;
+  left: -40px;
+  animation: float 10s ease-in-out infinite reverse
+}
+
+:where(.login-page) .visual-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 380px;
+  width: 100%
+}
+
+:where(.login-page) .visual h2 {
+  color: #fff;
+  font-size: clamp(21px, 2.6vw, 27px);
+  line-height: 1.25;
+  margin-bottom: 10px
+}
+
+:where(.login-page) .visual p {
+  color: rgba(255, 255, 255, .85);
+  font-size: 13.5px;
+  margin-bottom: 24px
+}
+
+:where(.login-page) .phone {
+  background: #fff;
+  border-radius: 22px;
+  padding: 15px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, .22);
+  animation: float 6s ease-in-out infinite
+}
+
+:where(.login-page) .phone-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--green-deep);
+  color: #fff;
+  padding: 11px 13px;
+  border-radius: 14px;
+  margin-bottom: 12px
+}
+
+:where(.login-page) .phone-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green-deep);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px
+}
+
+:where(.login-page) .phone-header strong {
+  display: block;
+  font-size: 12px
+}
+
+:where(.login-page) .phone-header span {
+  font-size: 9px;
+  opacity: .85
+}
+
+:where(.login-page) .chat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px
+}
+
+:where(.login-page) .msg {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 12px;
+  animation: popIn .6s ease both
+}
+
+:where(.login-page) .in {
+  background: #f1f5f9;
+  color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 5px
+}
+
+:where(.login-page) .out {
+  background: #dcf8c6;
+  color: #075e54;
+  align-self: flex-end;
+  border-bottom-right-radius: 5px
+}
+
+:where(.login-page) .typing {
+  display: flex;
+  gap: 5px;
+  align-self: flex-start;
+  background: #f1f5f9;
+  padding: 10px 13px;
+  border-radius: 14px
+}
+
+:where(.login-page) .typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: typing 1s infinite
+}
+
+:where(.login-page) .typing span:nth-child(2) {
+  animation-delay: .15s
+}
+
+:where(.login-page) .typing span:nth-child(3) {
+  animation-delay: .3s
+}
+
+:where(.login-page) .float-badge {
+  position: absolute;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: 13px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .16);
+  font-size: 11.5px;
+  font-weight: 700;
+  animation: float 5s ease-in-out infinite
+}
+
+:where(.login-page) .float-badge i {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 12px
+}
+
+:where(.login-page) .fb1 {
+  top: 10%;
+  right: 5%
+}
+
+:where(.login-page) .fb1 i {
+  background: var(--blue)
+}
+
+:where(.login-page) .fb2 {
+  bottom: 12%;
+  left: 4%;
+  animation-delay: 1s
+}
+
+:where(.login-page) .fb2 i {
+  background: var(--green-dark)
+}
+
+:where(.login-page) .form-side {
+  display: grid;
+  place-items: center;
+  padding: 35px 18px;
+  background: var(--bg)
+}
+
+:where(.login-page) .login-card {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px 28px;
+  box-shadow: var(--shadow);
+  animation: fadeUp .6s ease
+}
+
+:where(.login-page) .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+:where(.login-page) .brand img {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 90%
+}
+
+:where(.login-page) .card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px
+}
+
+:where(.login-page) .back-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  transition: .2s
+}
+
+:where(.login-page) .back-btn:hover {
+  background: var(--blue-light);
+  color: var(--blue);
+  transform: translateX(-3px)
+}
+
+:where(.login-page) h1 {
+  color: var(--ink);
+  font-size: 22px;
+  margin-bottom: 6px
+}
+
+:where(.login-page) .sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 18px
+}
+
+:where(.login-page) label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 12px 0 6px
+}
+
+:where(.login-page) .input-box {
+  position: relative
+}
+
+:where(.login-page) input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 13.5px;
+  outline: none;
+  transition: .2s
+}
+
+:where(.login-page) input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(34, 109, 180, .12)
+}
+
+:where(.login-page) .eye-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px
+}
+
+:where(.login-page) .eye-btn:hover {
+  color: var(--blue);
+  background: var(--blue-light)
+}
+
+:where(.login-page) .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 20px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  transition: .2s
+}
+
+:where(.login-page) .btn:hover {
+  background: var(--blue-dark)
+}
+
+:where(.login-page) .btn:disabled {
+  opacity: .65;
+  cursor: not-allowed
+}
+
+:where(.login-page) .small {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 16px
+}
+
+:where(.login-page) .small a,
+:where(.login-page) .link-btn {
+  color: var(--blue);
+  font-weight: 700
+}
+
+:where(.login-page) .link-btn {
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer
+}
+
+:where(.login-page) .forgot-row {
+  text-align: right;
+  margin-top: 8px
+}
+
+:where(.login-page) .forgot-row .link-btn {
+  font-size: 12px
+}
+
+:where(.login-page) .forgot-row .link-btn:hover {
+  text-decoration: underline
+}
+
+:where(.login-page) .success-box {
+  margin-top: 14px;
+  background: #e7f9ef;
+  border: 1px solid rgba(37, 211, 102, .35);
+  color: var(--green-dark);
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600
+}
+
+:where(.login-page) .error-box {
+  margin-top: 14px;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600
+}
+
+@media(min-width:980px) {
+  :where(.login-page) .page {
+    grid-template-columns: 1.05fr 1fr
+  }
+
+  :where(.login-page) .visual {
+    display: flex
+  }
+}
+
+@media(max-width:979px) {
+  :where(.login-page) .form-side {
+    padding: 45px 18px
+  }
 }

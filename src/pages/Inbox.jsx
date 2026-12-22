@@ -4,10 +4,40 @@ import Layout from "../components/Layout";
 import "./Inbox.css";
 
 const CHATS = [
-  { name: "Kiran Reddy", initials: "KR", lang: "Telugu", text: "మీ ప్లాన్ ధర ఎంత?", time: "11:42 AM", unread: 2, colors: "#128c7e,#25d366" },
-  { name: "Priya Mehta", initials: "PM", lang: "English", text: "Can you share a demo?", time: "11:30 AM", unread: 1, colors: "#2970ff,#7f56d9" },
-  { name: "Rahul Sharma", initials: "RS", lang: "Hindi", text: "क्या आप हिंदी में बात कर सकते हैं?", time: "10:15 AM", colors: "#f79009,#f04438" },
-  { name: "Lakshmi Devi", initials: "LD", lang: "Telugu", text: "డెమో కావాలి", time: "9:48 AM", colors: "#7c5cd6,#2970ff" },
+  {
+    name: "Kiran Reddy",
+    initials: "KR",
+    lang: "Telugu",
+    text: "మీ ప్లాన్ ధర ఎంత?",
+    time: "11:42 AM",
+    unread: 2,
+    colors: "#128c7e,#25d366",
+  },
+  {
+    name: "Priya Mehta",
+    initials: "PM",
+    lang: "English",
+    text: "Can you share a demo?",
+    time: "11:30 AM",
+    unread: 1,
+    colors: "#2970ff,#7f56d9",
+  },
+  {
+    name: "Rahul Sharma",
+    initials: "RS",
+    lang: "Hindi",
+    text: "क्या आप हिंदी में बात कर सकते हैं?",
+    time: "10:15 AM",
+    colors: "#f79009,#f04438",
+  },
+  {
+    name: "Lakshmi Devi",
+    initials: "LD",
+    lang: "Telugu",
+    text: "డెమో కావాలి",
+    time: "9:48 AM",
+    colors: "#7c5cd6,#2970ff",
+  },
 ];
 
 const SUGGESTIONS = [
@@ -17,7 +47,10 @@ const SUGGESTIONS = [
 ];
 
 const initialMessages = Object.fromEntries(
-  CHATS.map((c) => [c.name, [{ from: "customer", text: c.text, time: c.time }]])
+  CHATS.map((c) => [
+    c.name,
+    [{ from: "customer", text: c.text, time: c.time }],
+  ]),
 );
 initialMessages["Kiran Reddy"].push({
   from: "ai",
@@ -25,7 +58,9 @@ initialMessages["Kiran Reddy"].push({
   time: "11:42 AM",
 });
 
-const avatarStyle = (colors) => ({ background: `linear-gradient(135deg,${colors})` });
+const avatarStyle = (colors) => ({
+  background: `linear-gradient(135deg,${colors})`,
+});
 
 export default function Inbox() {
   const [active, setActive] = useState(CHATS[0]);
@@ -41,8 +76,14 @@ export default function Inbox() {
   }, [messages, typingFor, active]);
 
   function addMessage(chatName, text) {
-    const time = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-    setMessages((prev) => ({ ...prev, [chatName]: [...prev[chatName], { from: "ai", text, time }] }));
+    const time = new Date().toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    setMessages((prev) => ({
+      ...prev,
+      [chatName]: [...prev[chatName], { from: "ai", text, time }],
+    }));
   }
 
   function send() {
@@ -56,7 +97,10 @@ export default function Inbox() {
     setTypingFor(chatName);
     timerRef.current = setTimeout(() => {
       setTypingFor(null);
-      addMessage(chatName, "నమస్కారం! మీకు ఉచిత డెమో కావాలా? మీ నంబర్ షేర్ చేయండి. 😊");
+      addMessage(
+        chatName,
+        "నమస్కారం! మీకు ఉచిత డెమో కావాలా? మీ నంబర్ షేర్ చేయండి. 😊",
+      );
     }, 1200);
   }
 
@@ -74,8 +118,13 @@ export default function Inbox() {
       <div className="inbox-grid">
         <div className="card">
           <div className="card-head">
-            <div><h3>Conversations</h3><p>4 unread messages</p></div>
-            <button className="btn btn-outline"><i className="bi bi-funnel" /> Filter</button>
+            <div>
+              <h3>Conversations</h3>
+              <p>4 unread messages</p>
+            </div>
+            <button className="btn btn-outline">
+              <i className="bi bi-funnel" /> Filter
+            </button>
           </div>
           <div className="conv-list">
             {CHATS.map((c) => (
@@ -84,11 +133,20 @@ export default function Inbox() {
                 className={`conv-item ${c.name === active.name ? "active" : ""}`}
                 onClick={() => setActive(c)}
               >
-                <div className="conv-avatar" style={avatarStyle(c.colors)}>{c.initials}</div>
-                <div className="conv-info"><strong>{c.name}</strong><span>{c.text}</span></div>
+                <div className="conv-avatar" style={avatarStyle(c.colors)}>
+                  {c.initials}
+                </div>
+                <div className="conv-info">
+                  <strong>{c.name}</strong>
+                  <span>{c.text}</span>
+                </div>
                 <div className="conv-meta">
                   <span className="time">{c.time}</span>
-                  {c.unread ? <span className="badge">{c.unread}</span> : <span className="lang-tag">{c.lang}</span>}
+                  {c.unread ? (
+                    <span className="badge">{c.unread}</span>
+                  ) : (
+                    <span className="lang-tag">{c.lang}</span>
+                  )}
                 </div>
               </div>
             ))}
@@ -97,9 +155,19 @@ export default function Inbox() {
 
         <div className="card">
           <div className="chat-header">
-            <div className="conv-avatar" style={avatarStyle(active.colors)}>{active.initials}</div>
-            <div><strong>{active.name}</strong><span>{active.lang} · Online</span></div>
-            <button className="btn btn-green" style={{ marginLeft: "auto" }} onClick={aiReply} disabled={typingFor !== null}>
+            <div className="conv-avatar" style={avatarStyle(active.colors)}>
+              {active.initials}
+            </div>
+            <div>
+              <strong>{active.name}</strong>
+              <span>{active.lang} · Online</span>
+            </div>
+            <button
+              className="btn btn-green"
+              style={{ marginLeft: "auto" }}
+              onClick={aiReply}
+              disabled={typingFor !== null}
+            >
               <i className="bi bi-stars" /> AI Reply
             </button>
           </div>
@@ -108,17 +176,26 @@ export default function Inbox() {
             {messages[active.name].map((m, i) => (
               <div key={i} className={`msg ${m.from}`}>
                 {m.text}
-                <span className="time">{m.time}{m.from === "ai" ? " ✓✓" : ""}</span>
+                <span className="time">
+                  {m.time}
+                  {m.from === "ai" ? " ✓✓" : ""}
+                </span>
               </div>
             ))}
-            {typingFor === active.name && <div className="msg ai">AI is typing...</div>}
+            {typingFor === active.name && (
+              <div className="msg ai">AI is typing...</div>
+            )}
           </div>
 
           <div className="ai-suggest">
-            <h4><i className="bi bi-stars" /> AI Suggested Replies</h4>
+            <h4>
+              <i className="bi bi-stars" /> AI Suggested Replies
+            </h4>
             <div className="suggest-chips">
               {SUGGESTIONS.map(([label, text]) => (
-                <button key={label} onClick={() => setDraft(text)}>{label}</button>
+                <button key={label} onClick={() => setDraft(text)}>
+                  {label}
+                </button>
               ))}
             </div>
           </div>
@@ -131,7 +208,9 @@ export default function Inbox() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && send()}
             />
-            <button className="btn btn-green" onClick={send}><i className="bi bi-send" /> Send</button>
+            <button className="btn btn-green" onClick={send}>
+              <i className="bi bi-send" /> Send
+            </button>
           </div>
         </div>
       </div>
