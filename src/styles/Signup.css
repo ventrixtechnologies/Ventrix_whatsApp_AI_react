@@ -1,0 +1,654 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background: #f4f6fa;
+}
+
+.signup-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 55.2% 44.8%;
+}
+
+/* LEFT GREEN SECTION */
+
+.signup-visual {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 45px 50px;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    #087c6b 0%,
+    #078f70 50%,
+    #13c879 100%
+  );
+}
+
+.visual-content {
+  width: 100%;
+  max-width: 720px;
+  position: relative;
+}
+
+.visual-heading {
+  margin-bottom: 20px;
+}
+
+.visual-heading h2 {
+  font-size: clamp(31px, 2.5vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.3px;
+  margin-bottom: 20px;
+}
+
+.visual-heading p {
+  max-width: 490px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* WHATSAPP PHONE */
+
+.whatsapp-preview {
+  width: 75%;
+  max-width: 530px;
+  min-height: 405px;
+  margin-top: 20px;
+  padding: 20px 22px;
+  border-radius: 29px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  animation: phoneFloat 5s ease-in-out infinite;
+}
+
+.whatsapp-header {
+  height: 91px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 20px;
+  color: white;
+  background: #086153;
+}
+
+.whatsapp-avatar {
+  height: 43px;
+  width: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #08785b;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.whatsapp-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.whatsapp-contact strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.whatsapp-contact span {
+  font-size: 11px;
+  color: #d3eee4;
+}
+
+.whatsapp-chat {
+  padding: 17px 0 5px;
+  min-height: 275px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-message {
+  max-width: 88%;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-radius: 13px;
+  animation: messageAppear 0.6s ease both;
+}
+
+.incoming {
+  align-self: flex-start;
+  background: #f0f3f6;
+  color: #53616a;
+  border-top-left-radius: 3px;
+}
+
+.outgoing {
+  align-self: flex-end;
+  background: #d9f7c7;
+  color: #367052;
+  border-top-right-radius: 3px;
+}
+
+.incoming:nth-child(1) {
+  animation-delay: 0.3s;
+}
+
+.outgoing:nth-child(2) {
+  animation-delay: 0.8s;
+}
+
+.incoming:nth-child(3) {
+  animation-delay: 1.3s;
+}
+
+.outgoing:nth-child(4) {
+  animation-delay: 1.8s;
+}
+
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 62px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #f0f3f6;
+}
+
+.typing-indicator span {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #b4c0c7;
+  animation: typing 0.8s infinite alternate;
+}
+
+.typing-indicator span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-indicator span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* FLOATING BADGES */
+
+.floating-badge {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  min-height: 65px;
+  border-radius: 16px;
+  color: #28343d;
+  background: #fff;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.14);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: badgeFloat 4s ease-in-out infinite;
+}
+
+.badge-symbol {
+  height: 40px;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.campaign-symbol {
+  background: #2678bb;
+}
+
+.lead-symbol {
+  background: #169b88;
+}
+
+.replies-symbol {
+  background: #f49b00;
+}
+
+.campaign-badge {
+  top: 7%;
+  right: 7%;
+}
+
+.replies-badge {
+  top: 55%;
+  right: -3%;
+  animation-delay: 1s;
+}
+
+.lead-badge {
+  bottom: 7%;
+  left: -5%;
+  animation-delay: 2s;
+}
+
+/* RIGHT SECTION */
+
+.signup-form-side {
+  min-height: 100vh;
+  padding: 30px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f6fa;
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 550px;
+  padding: 43px 43px 48px;
+  border: 1px solid #e3e7eb;
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: 0 10px 35px rgba(22, 38, 54, 0.06);
+}
+
+/* LOGO */
+
+.signup-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 45px;
+  color: #364550;
+  font-size: 18px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: white;
+  background: #087b60;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* BACK BUTTON */
+
+.back-button {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  margin-bottom: 34px;
+  border: 1px solid #e0e4e9;
+  border-radius: 13px;
+  color: #263440;
+  background: #f6f7f9;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.back-button:hover {
+  background: #eaf0f5;
+}
+
+/* HEADING */
+
+.signup-heading {
+  margin-bottom: 29px;
+}
+
+.signup-heading h1 {
+  margin-bottom: 18px;
+  color: #192a36;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.signup-heading p {
+  color: #77838e;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* FORM */
+
+.form-group {
+  margin-bottom: 19px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 11px;
+  color: #24333e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-group input {
+  display: block;
+  width: 100%;
+  height: 54px;
+  padding: 0 18px;
+  border: 1px solid #dce1e5;
+  border-radius: 11px;
+  outline: none;
+  background: #fff;
+  color: #263440;
+  font-family: inherit;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.form-group input::placeholder {
+  color: #858d94;
+}
+
+.form-group input:focus {
+  border-color: #2878b9;
+  box-shadow: 0 0 0 3px rgba(40, 120, 185, 0.1);
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 55px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #71808b;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* ERROR */
+
+.signup-error {
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #fecdca;
+  border-radius: 9px;
+  color: #b42318;
+  background: #fef3f2;
+  font-size: 12px;
+}
+
+/* BLUE BUTTON */
+
+.signup-submit {
+  width: 100%;
+  min-height: 63px;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  background: #2879b9;
+  box-shadow: 0 5px 12px rgba(40, 121, 185, 0.12);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.signup-submit:hover:not(:disabled) {
+  background: #1e68a5;
+  transform: translateY(-2px);
+}
+
+.signup-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* PLAN BANNER */
+
+.plan-banner {
+  min-height: 59px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 12px 17px;
+  border: 1px solid #d5e5f1;
+  border-radius: 12px;
+  color: #39739c;
+  background: #eaf4fb;
+  font-size: 12px;
+}
+
+.plan-banner i {
+  font-size: 15px;
+}
+
+/* LOGIN */
+
+.login-text {
+  margin-top: 28px;
+  color: #7a858e;
+  font-size: 14px;
+  text-align: center;
+}
+
+.login-text a {
+  color: #2879b9;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-text a:hover {
+  text-decoration: underline;
+}
+
+/* ANIMATIONS */
+
+@keyframes phoneFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes badgeFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes messageAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes typing {
+  from {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .signup-page {
+    grid-template-columns: 52% 48%;
+  }
+
+  .signup-visual {
+    padding: 35px;
+  }
+
+  .whatsapp-preview {
+    width: 82%;
+  }
+
+  .signup-card {
+    padding: 35px 28px;
+  }
+
+  .floating-badge {
+    font-size: 11px;
+    padding: 10px;
+  }
+}
+
+@media (max-width: 850px) {
+  .signup-page {
+    display: block;
+  }
+
+  .signup-visual {
+    display: none;
+  }
+
+  .signup-form-side {
+    min-height: 100vh;
+    padding: 25px 18px;
+  }
+
+  .signup-card {
+    max-width: 550px;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 27px 20px;
+  }
+
+  .signup-logo {
+    margin-bottom: 32px;
+  }
+
+  .signup-heading h1 {
+    font-size: 25px;
+  }
+
+  .signup-heading p {
+    font-size: 12px;
+  }
+
+  .form-group input {
+    height: 49px;
+  }
+
+  .signup-submit {
+    min-height: 55px;
+    font-size: 14px;
+  }
+
+  .plan-banner {
+    font-size: 10px;
+  }
+}
+
+/* FULL WIDTH PAGE FIX */
+
+.signup-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* LEFT ALIGN SIGNUP FORM */
+
+.signup-card {
+  text-align: left;
+}
+
+.signup-heading {
+  text-align: left;
+}
+
+.form-group {
+  width: 100%;
+  text-align: left;
+}
+
+.form-group label {
+  text-align: left;
+}
+
+.form-group input {
+  text-align: left;
+}
+
+.signup-submit {
+  text-align: center;
+}
+
+.plan-banner {
+  text-align: left;
+}
+
+.login-text {
+  text-align: center;
+}
+
+/* REMOVE DEFAULT VITE CONTAINER SPACING */
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
