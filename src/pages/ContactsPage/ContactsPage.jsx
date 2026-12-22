@@ -4,7 +4,7 @@ import ContactsSidebar from "../../components/Contacts/ContactsSidebar";
 import ContactsTopbar from "../../components/Contacts/ContactsTopbar";
 import GroupsTab from "../../components/Contacts/GroupsTab";
 
-function Contacts() {
+function ContactsPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [tab, setTab] = useState("contacts");
 
@@ -50,4 +50,4 @@ function Contacts() {
   );
 }
 
-export default Contacts;
+export default ContactsPage;
