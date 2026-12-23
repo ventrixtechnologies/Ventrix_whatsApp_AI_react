@@ -1,260 +1,298 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../api";
 
-const initialContacts = [
-  {
-    id: 1,
-    name: "Kiran Reddy",
-    phone: "+91 9456789567",
-    lang: "Telugu",
-    tag: "Customer",
-  },
-  {
-    id: 2,
-    name: "Priya Mehta",
-    phone: "+91 9765432431",
-    lang: "English",
-    tag: "Hot Lead",
-  },
-  {
-    id: 3,
-    name: "Rahul Sharma",
-    phone: "+91 9876543210",
-    lang: "Hindi",
-    tag: "Follow-up",
-  },
-  {
-    id: 4,
-    name: "Lakshmi Devi",
-    phone: "+91 9345678812",
-    lang: "Telugu",
-    tag: "Interested",
-  },
-];
+const LEAD_LABELS = {
+  FRESH_LEAD: "Fresh lead",
+  CUSTOMER: "Customer",
+  HOT_LEAD: "Hot Lead",
+  INTERESTED: "Interested",
+  FOLLOW_UP: "Follow-up",
+};
+
+const LABEL_TO_ENUM = Object.fromEntries(
+  Object.entries(LEAD_LABELS).map(([key, label]) => [label, key]),
+);
+
+const emptyForm = { name: "", phone: "", lang: "Telugu", tag: "Fresh lead" };
+
+// API shape -> UI shape (UI components already use lang / tag)
+const toContact = (c) => ({
+  id: c.id,
+  name: c.name,
+  phone: c.phone,
+  lang: c.language || "",
+  tag: LEAD_LABELS[c.leadStatus] || "Fresh lead",
+  consentStatus: c.consentStatus,
+});
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      cell = "";
+      if (row.some((c) => c.trim() !== "")) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some((c) => c.trim() !== "")) rows.push(row);
+  return rows;
+}
 
 export function useContacts() {
-  const [contacts, setContacts] = useState(initialContacts);
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const [search, setSearch] = useState("");
   const [languageFilter, setLanguageFilter] = useState("all");
   const [tagFilter, setTagFilter] = useState("all");
-
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    lang: "Telugu",
-    tag: "Customer",
-  });
-
+  const [formData, setFormData] = useState(emptyForm);
   const [isTagging, setIsTagging] = useState(false);
+
+  const loadContacts = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await api("/contacts?limit=100");
+      setContacts(
+        Array.isArray(result.contacts) ? result.contacts.map(toContact) : [],
+      );
+    } catch (err) {
+      setError(
+        err.status === 401
+          ? "Please log in to view your contacts."
+          : err.message || "Unable to load contacts.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadContacts();
+  }, [loadContacts]);
 
   // Add contact
   const openAdd = () => setIsAddModalOpen(true);
 
   const closeAdd = () => {
     setIsAddModalOpen(false);
-    setFormData({
-      name: "",
-      phone: "",
-      lang: "Telugu",
-      tag: "Customer",
-    });
+    setFormData(emptyForm);
   };
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const saveContact = (e) => {
+  const saveContact = async (e) => {
     e.preventDefault();
+    if (isSaving) return;
 
     const { name, phone, lang, tag } = formData;
-
     if (!name.trim() || !phone.trim()) {
-      alert("Enter name and phone number.");
+      alert("Enter a contact name and phone number.");
       return;
     }
 
-    const newContact = {
-      id: Date.now(),
-      name: name.trim(),
-      phone: phone.trim(),
-      lang,
-      tag,
-    };
-
-    setContacts((prev) => [newContact, ...prev]);
-
-    closeAdd();
-
-    alert(
-      `Contact "${name}" added. AI will auto-tag it based on chat history.`,
-    );
+    setIsSaving(true);
+    try {
+      await api("/contacts", {
+        method: "POST",
+        body: {
+          name: name.trim(),
+          phone: phone.trim(),
+          leadStatus: LABEL_TO_ENUM[tag] || "FRESH_LEAD",
+          ...(lang ? { language: lang } : {}),
+        },
+      });
+      closeAdd();
+      await loadContacts();
+    } catch (err) {
+      alert(err.message || "Could not save the contact.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  // Delete contact
-  const deleteContact = (id) => {
-    if (!window.confirm("Delete this contact?")) return;
+  const deleteContact = async (id) => {
+    const contact = contacts.find((c) => c.id === id);
+    if (!contact) return;
+    if (
+      !window.confirm(
+        `Delete contact "${contact.name}"? This cannot be undone.`,
+      )
+    )
+      return;
 
-    setContacts((prev) => prev.filter((contact) => contact.id !== id));
+    try {
+      await api(`/contacts/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await loadContacts();
+    } catch (err) {
+      alert(err.message || "Could not delete the contact.");
+    }
   };
 
-  // Search and filter contacts
+  // Opt-in / opt-out
+  const toggleOptOut = async (id, isOut) => {
+    try {
+      await api(
+        `/contacts/${encodeURIComponent(id)}/${isOut ? "opt-in" : "opt-out"}`,
+        { method: "POST" },
+      );
+      await loadContacts();
+    } catch (err) {
+      alert(err.message || "Could not update consent. Please try again.");
+    }
+  };
+
   const filteredContacts = useMemo(() => {
-    return contacts.filter((contact) => {
-      const query = search.toLowerCase();
-
+    const query = search.toLowerCase();
+    return contacts.filter((c) => {
       const matchesSearch =
-        contact.name.toLowerCase().includes(query) ||
-        contact.phone.toLowerCase().includes(query);
-
+        c.name.toLowerCase().includes(query) ||
+        c.phone.toLowerCase().includes(query);
       const matchesLanguage =
-        languageFilter === "all" || contact.lang === languageFilter;
-
-      const matchesTag = tagFilter === "all" || contact.tag === tagFilter;
-
+        languageFilter === "all" || c.lang === languageFilter;
+      const matchesTag = tagFilter === "all" || c.tag === tagFilter;
       return matchesSearch && matchesLanguage && matchesTag;
     });
   }, [contacts, search, languageFilter, tagFilter]);
 
-  // AI Auto-tagging simulation
+  // AI auto-tagging is not connected to the backend yet
   const autoTag = () => {
     if (isTagging) return;
-
     setIsTagging(true);
-
     setTimeout(() => {
       setIsTagging(false);
-
-      alert(
-        "AI tagged all contacts successfully. 86% accuracy based on chat history.",
-      );
-    }, 1500);
+      alert("AI auto-tagging is not connected yet.");
+    }, 500);
   };
 
-  // Import CSV
-  const importContacts = (e) => {
+  // Import CSV (preview/confirm + Excel comes next)
+  const importContacts = async (e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      alert("Please upload a CSV file.");
+    try {
+      const rows = parseCsv(await file.text());
+      if (rows.length < 2) {
+        alert(
+          "The file needs a header row (name, phone) and at least one contact.",
+        );
+        return;
+      }
+
+      const head = rows[0].map((h) => h.trim().toLowerCase());
+      const nameIdx = head.findIndex((h) => ["name", "full name"].includes(h));
+      const phoneIdx = head.findIndex((h) =>
+        ["phone", "mobile", "whatsapp", "phone number"].includes(h),
+      );
+      const langIdx = head.findIndex((h) => h === "language");
+
+      if (nameIdx === -1 || phoneIdx === -1) {
+        alert('The first row must have "name" and "phone" columns.');
+        return;
+      }
+
+      const list = rows.slice(1).map((r) => ({
+        name: r[nameIdx] || "",
+        phone: r[phoneIdx] || "",
+        language: langIdx === -1 ? "" : r[langIdx] || "",
+      }));
+
+      if (
+        !window.confirm(
+          `${list.length} contacts found. Do all of them agree to receive your WhatsApp messages?`,
+        )
+      )
+        return;
+
+      const result = await api("/contacts/import", {
+        method: "POST",
+        body: { consentConfirmed: true, contacts: list },
+      });
+
+      await loadContacts();
+      alert(
+        `Imported: ${result.imported}\nAlready existed: ${result.alreadyExisted}\nSkipped: ${result.invalid.length}`,
+      );
+    } catch (err) {
+      alert(err.message || "Import failed.");
+    } finally {
       e.target.value = "";
+    }
+  };
+
+  const exportContacts = () => {
+    if (!contacts.length) {
+      alert("There are no contacts to export.");
       return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = (event) => {
-      try {
-        const lines = event.target.result.split(/\r?\n/).filter(Boolean);
-
-        const imported = lines
-          .slice(1)
-          .map((line, index) => {
-            const values = line
-              .split(",")
-              .map((value) => value.trim().replace(/^"|"$/g, ""));
-
-            const [name, phone, lang, tag] = values;
-
-            if (!name || !phone) return null;
-
-            return {
-              id: Date.now() + index,
-              name,
-              phone,
-              lang: lang || "English",
-              tag: tag || "Customer",
-            };
-          })
-          .filter(Boolean);
-
-        if (imported.length === 0) {
-          alert("No valid contacts found in the CSV file.");
-          return;
-        }
-
-        setContacts((prev) => [...imported, ...prev]);
-
-        alert(`${imported.length} contacts imported successfully.`);
-      } catch {
-        alert("Unable to import CSV file.");
-      } finally {
-        e.target.value = "";
-      }
-    };
-
-    reader.onerror = () => {
-      alert("Error reading CSV file.");
-      e.target.value = "";
-    };
-
-    reader.readAsText(file);
-  };
-
-  // Export contacts
-  const exportContacts = () => {
-    const headers = ["Name", "Phone", "Language", "Tag"];
-
-    const escapeCSV = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
-
-    const rows = contacts.map((contact) =>
-      [contact.name, contact.phone, contact.lang, contact.tag]
-        .map(escapeCSV)
-        .join(","),
-    );
-
-    const csv = [headers.join(","), ...rows].join("\n");
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [
+      ["Name", "Phone", "Language", "Lead Status", "Consent"],
+      ...contacts.map((c) => [c.name, c.phone, c.lang, c.tag, c.consentStatus]),
+    ];
+    const csv = rows.map((r) => r.map(esc).join(",")).join("\r\n");
 
     const blob = new Blob(["\uFEFF" + csv], {
       type: "text/csv;charset=utf-8;",
     });
-
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-
     link.href = url;
-    link.download = "contacts.csv";
+    link.download = "ventrix-contacts.csv";
     link.click();
-
     URL.revokeObjectURL(url);
-
-    alert("Contacts exported.");
   };
 
   return {
     contacts,
     filteredContacts,
-
+    loading,
+    error,
+    isSaving,
     isAddModalOpen,
     isTagging,
-
     search,
     setSearch,
-
     languageFilter,
     setLanguageFilter,
-
     tagFilter,
     setTagFilter,
-
     formData,
     handleFormChange,
-
     openAdd,
     closeAdd,
     saveContact,
     deleteContact,
-
+    toggleOptOut,
     autoTag,
     importContacts,
     exportContacts,
+    reload: loadContacts,
   };
 }
