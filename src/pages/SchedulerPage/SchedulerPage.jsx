@@ -1,7 +1,7 @@
+import SchedulerContent from "../../components/Scheduler/SchedulerContent";
+
 function SchedulerPage() {
-  return (
-    <div>SchedulerPage</div>
-  )
+  return <SchedulerContent />;
 }
 
-export default SchedulerPage
+export default SchedulerPage;

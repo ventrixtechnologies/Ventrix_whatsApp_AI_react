@@ -1,4 +1,45 @@
+import { motion } from "framer-motion";
 import useAnalytics from "../../hooks/useAnalytics";
+
+const list = { show: { transition: { staggerChildren: 0.08 } } };
+const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+
+const card = "rounded-[20px] border border-[#DCE8E2] bg-white p-5 sm:p-6";
+const primary =
+  "inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#07543A] px-5 text-sm font-bold text-white hover:bg-[#053F2B]";
+const secondary =
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#07543A] bg-white px-5 text-sm font-bold text-[#07543A] hover:bg-[#E8F9EE]";
+const tints = ["bg-[#C9F5D6]", "bg-[#FFE08A]", "bg-[#D8D6FF]", "bg-[#FFD0C2]"];
+
+function Performance({ title, text, items, labelKey }) {
+  return (
+    <motion.div variants={item} className={card}>
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="mb-5 mt-1 text-sm text-[#476158]">{text}</p>
+
+      {items.map((row) => (
+        <div
+          key={row[labelKey]}
+          className="mb-3 flex items-center gap-3 last:mb-0"
+        >
+          <span className="w-24 shrink-0 text-sm text-[#476158]">
+            {row[labelKey]}
+          </span>
+          <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#EEF6F2]">
+            <motion.div
+              className={`h-full rounded-full ${row.color}`}
+              initial={{ width: 0 }}
+              whileInView={{ width: `${row.percentage}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            />
+          </div>
+          <strong className="w-12 text-right text-sm">{row.percentage}%</strong>
+        </div>
+      ))}
+    </motion.div>
+  );
+}
 
 function AnalyticsContent() {
   const {
@@ -11,154 +52,89 @@ function AnalyticsContent() {
     exportReport,
   } = useAnalytics();
 
-  const renderPerformance = (items, labelKey) =>
-    items.map((item) => (
-      <div
-        key={item[labelKey]}
-        className="mb-3 flex items-center gap-2.5 last:mb-0"
-      >
-        <span className="w-[75px] shrink-0 text-[11px] text-[#667085] sm:w-[90px]">
-          {item[labelKey]}
-        </span>
-
-        <div className="h-[10px] flex-1 overflow-hidden rounded-full bg-[#e4e7ec]">
-          <div
-            className={`h-full rounded-full transition-all duration-700 ${item.color}`}
-            style={{ width: `${item.percentage}%` }}
-          />
-        </div>
-
-        <strong className="w-10 text-right text-[11px] text-[#172b4d]">
-          {item.percentage}%
-        </strong>
-      </div>
-    ));
-
   return (
-    <section className="px-4 py-5 sm:px-8 sm:py-[30px]">
-      {/* AI Insights */}
-      <div className="mb-[18px] rounded-[14px] border border-[#c7d7fe] bg-gradient-to-r from-[#eaf2ff] to-[#f5f3ff] p-5">
-        <h3 className="mb-2.5 flex items-center gap-2 text-sm font-bold text-[#2970ff]">
+    <motion.section
+      variants={list}
+      initial="hidden"
+      animate="show"
+      className="space-y-6 bg-white px-4 py-6 text-[#0B2A20] sm:px-8 lg:px-10"
+    >
+      <motion.div variants={item} className="rounded-[20px] bg-[#C9F5D6] p-6">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
           <i className="bi bi-stars" />
           {insights.title}
-        </h3>
-
-        <p className="mb-3 text-xs leading-relaxed text-[#344054]">
-          {insights.message}
-        </p>
-
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={refreshInsights}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-gradient-to-r from-[#075e54] via-[#128c7e] to-[#25d366] px-[15px] text-[11px] font-extrabold text-white transition hover:-translate-y-0.5"
-          >
+        </h2>
+        <p className="mb-4 mt-2 text-[#27443A]">{insights.message}</p>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={refreshInsights} className={primary}>
             <i className="bi bi-robot" />
             Refresh AI Insights
           </button>
-
-          <button
-            type="button"
-            onClick={exportReport}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#2970ff] px-[15px] text-[11px] font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#175cd3]"
-          >
+          <button type="button" onClick={exportReport} className={secondary}>
             <i className="bi bi-download" />
             Export Report
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Statistics */}
-      <div className="mb-[18px] grid grid-cols-2 gap-[15px] lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div
+      <motion.div
+        variants={list}
+        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+      >
+        {stats.map((stat, index) => (
+          <motion.div
             key={stat.label}
-            className="rounded-2xl border border-[#e4e7ec] bg-white p-4 shadow-[0_12px_30px_rgba(16,24,40,0.07)] sm:p-[18px]"
+            variants={item}
+            whileHover={{ y: -4 }}
+            className={`rounded-[20px] p-5 ${tints[index % tints.length]}`}
           >
-            <div
-              className={`mb-3 grid h-10 w-10 place-items-center rounded-[11px] text-base ${stat.iconStyle}`}
-            >
-              <i className={`bi ${stat.icon}`} />
-            </div>
-
-            <h4 className="text-xl font-bold text-[#172b4d] sm:text-[22px]">
-              {stat.title}
-            </h4>
-
-            <p className="mt-[3px] text-[11px] text-[#667085]">{stat.label}</p>
-          </div>
+            <i className={`bi ${stat.icon} text-2xl`} />
+            <p className="mt-3 text-3xl font-bold">{stat.title}</p>
+            <p className="mt-1 text-sm text-[#27443A]">{stat.label}</p>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
-      {/* Performance by Language */}
-      <div className="mb-[18px] rounded-2xl border border-[#e4e7ec] bg-white p-4 shadow-[0_12px_30px_rgba(16,24,40,0.07)] sm:p-[22px]">
-        <div className="mb-4">
-          <h3 className="text-[15px] font-bold text-[#172b4d]">
-            <i className="bi bi-bar-chart mr-2 text-[#128c7e]" />
-            Performance by Language
-          </h3>
+      <Performance
+        title="Performance by Language"
+        text="Reply rate comparison across languages"
+        items={languagePerformance}
+        labelKey="language"
+      />
+      <Performance
+        title="Performance by Time"
+        text="Reply rate by send hour"
+        items={timePerformance}
+        labelKey="time"
+      />
 
-          <p className="mt-1 text-[10.5px] text-[#667085]">
-            Reply rate comparison across languages
-          </p>
-        </div>
-
-        <div className="mt-3 rounded-xl border border-[#e4e7ec] bg-[#f5f7fa] p-4 sm:p-[18px]">
-          {renderPerformance(languagePerformance, "language")}
-        </div>
-      </div>
-
-      {/* Performance by Time */}
-      <div className="mb-[18px] rounded-2xl border border-[#e4e7ec] bg-white p-4 shadow-[0_12px_30px_rgba(16,24,40,0.07)] sm:p-[22px]">
-        <div className="mb-4">
-          <h3 className="text-[15px] font-bold text-[#172b4d]">
-            <i className="bi bi-clock mr-2 text-[#2970ff]" />
-            Performance by Time
-          </h3>
-
-          <p className="mt-1 text-[10.5px] text-[#667085]">
-            Reply rate by send hour
-          </p>
-        </div>
-
-        <div className="mt-3 rounded-xl border border-[#e4e7ec] bg-[#f5f7fa] p-4 sm:p-[18px]">
-          {renderPerformance(timePerformance, "time")}
-        </div>
-      </div>
-
-      {/* Top Campaigns */}
-      <div className="mb-[18px] rounded-2xl border border-[#e4e7ec] bg-white p-4 shadow-[0_12px_30px_rgba(16,24,40,0.07)] sm:p-[22px]">
+      <motion.div variants={item} className={card}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-[15px] font-bold text-[#172b4d]">
-              <i className="bi bi-list-ul mr-2 text-[#7f56d9]" />
-              Top Campaigns
-            </h3>
-
-            <p className="mt-1 text-[10.5px] text-[#667085]">
+            <h2 className="text-xl font-bold">Top Campaigns</h2>
+            <p className="mt-1 text-sm text-[#476158]">
               Best performing campaigns this month
             </p>
           </div>
-
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#e4e7ec] bg-white px-3 text-[10px] font-bold text-[#172b4d] transition hover:border-[#2970ff] hover:text-[#2970ff]"
+            className={secondary}
           >
             <i className="bi bi-arrow-repeat" />
             Refresh
           </button>
         </div>
 
-        <div className="mt-3 w-full overflow-x-auto">
-          <table className="w-full min-w-[650px] border-collapse text-left text-xs">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full min-w-[650px] text-left text-sm">
             <thead>
-              <tr className="border-b border-[#e4e7ec]">
+              <tr className="border-b border-[#DCE8E2]">
                 {["Campaign", "Sent", "Read", "Replied", "Reply Rate"].map(
                   (heading) => (
                     <th
                       key={heading}
-                      className="px-3 py-3 text-[9.5px] font-bold uppercase tracking-wide text-[#667085]"
+                      className="p-3 font-medium text-[#476158]"
                     >
                       {heading}
                     </th>
@@ -166,28 +142,19 @@ function AnalyticsContent() {
                 )}
               </tr>
             </thead>
-
             <tbody>
               {campaigns.map((campaign) => (
                 <tr
                   key={campaign.name}
-                  className="border-b border-[#f0f2f5] transition hover:bg-[#f8fcfa]"
+                  className="border-b border-[#EEF6F2] hover:bg-[#F6FAF8]"
                 >
-                  <td className="px-3 py-3 font-semibold text-[#172b4d]">
-                    {campaign.name}
-                  </td>
-
-                  <td className="px-3 py-3 text-[#344054]">{campaign.sent}</td>
-
-                  <td className="px-3 py-3 text-[#344054]">{campaign.read}</td>
-
-                  <td className="px-3 py-3 text-[#344054]">
-                    {campaign.replied}
-                  </td>
-
-                  <td className="px-3 py-3">
+                  <td className="p-3 font-bold">{campaign.name}</td>
+                  <td className="p-3">{campaign.sent}</td>
+                  <td className="p-3">{campaign.read}</td>
+                  <td className="p-3">{campaign.replied}</td>
+                  <td className="p-3">
                     <span
-                      className={`inline-flex rounded-full px-3 py-[5px] text-[9.5px] font-bold ${campaign.badge}`}
+                      className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${campaign.badge}`}
                     >
                       {campaign.rate}
                     </span>
@@ -197,8 +164,8 @@ function AnalyticsContent() {
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.section>
   );
 }
 

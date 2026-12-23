@@ -1,7 +1,7 @@
+import SupportsContent from "../../components/Supports/SupportsContent";
+
 function SupportPage() {
-  return (
-    <div>SupportPage</div>
-  )
+  return <SupportsContent />;
 }
 
-export default SupportPage
+export default SupportPage;
