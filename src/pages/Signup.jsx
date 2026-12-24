@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
+import { useAuth } from "../auth";
 import "../styles/Signup.css";
+
+const BADGES = [
+  ["campaign-badge", "campaign-symbol", "fa-paper-plane", "Campaign Sent"],
+  ["lead-badge", "lead-symbol", "fa-bullseye", "New Lead Captured"],
+  ["replies-badge", "replies-symbol", "fa-chart-line", "+32% Replies"],
+];
 
 export default function Signup() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const otpRef = useRef(null);
 
   const [step, setStep] = useState("details");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [otp, setOtp] = useState("");
-
   const [formData, setFormData] = useState({
     fullName: "",
     businessName: "",
@@ -19,18 +26,12 @@ export default function Signup() {
   });
 
   useEffect(() => {
-    if (step === "otp") {
-      otpRef.current?.focus();
-    }
+    if (step === "otp") otpRef.current?.focus();
   }, [step]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   // STEP 1: Validate details and send OTP
@@ -42,18 +43,15 @@ export default function Signup() {
       setError("Please enter your full name.");
       return;
     }
-
     if (formData.businessName.trim().length < 2) {
       setError("Please enter your business name.");
       return;
     }
 
     let cleanPhone = formData.phone.replace(/\D/g, "");
-
     if (cleanPhone.length === 12 && cleanPhone.startsWith("91")) {
       cleanPhone = cleanPhone.slice(2);
     }
-
     if (cleanPhone.length !== 10) {
       setError("Please enter a valid 10-digit WhatsApp number.");
       return;
@@ -76,23 +74,22 @@ export default function Signup() {
     e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
       await api("/auth/login/verify", {
         method: "POST",
         body: { phone: formData.phone, otp },
       });
 
-      const account = {
-        name: formData.fullName.trim(),
-        business: formData.businessName.trim(),
-        phone: formData.phone.trim(),
-      };
-      localStorage.setItem("selectedAccount", JSON.stringify(account));
-      // Temporary: payment page / auth.jsx still mock-a irukkalaam
-      localStorage.setItem("ventrixcarrosToken", "mock-signup-token");
-      localStorage.setItem("ventrixcarrosUser", JSON.stringify(account));
+      localStorage.setItem(
+        "selectedAccount",
+        JSON.stringify({
+          name: formData.fullName.trim(),
+          business: formData.businessName.trim(),
+          phone: formData.phone.trim(),
+        }),
+      );
 
+      await login();
       navigate("/payment", { replace: true });
     } catch (err) {
       setError(err.message || "Verification failed.");
@@ -119,18 +116,15 @@ export default function Signup() {
               <br />
               with Ventrix AI
             </h2>
-
             <p>
               Reply instantly, follow up automatically, and turn more enquiries
               into paying customers.
             </p>
           </div>
 
-          {/* WHATSAPP CHAT PREVIEW */}
           <div className="whatsapp-preview">
             <div className="whatsapp-header">
               <div className="whatsapp-avatar">V</div>
-
               <div className="whatsapp-contact">
                 <strong>Ventrix AI Assistant</strong>
                 <span>Online · replying instantly</span>
@@ -141,17 +135,13 @@ export default function Signup() {
               <div className="chat-message incoming">
                 Hi! Do you provide home delivery?
               </div>
-
               <div className="chat-message outgoing">
                 Yes! We deliver across the city. What would you like to order?
               </div>
-
               <div className="chat-message incoming">What is the price?</div>
-
               <div className="chat-message outgoing">
                 Our complete plan is ₹499 per month.
               </div>
-
               <div className="typing-indicator">
                 <span></span>
                 <span></span>
@@ -160,27 +150,14 @@ export default function Signup() {
             </div>
           </div>
 
-          {/* FLOATING BADGES */}
-          <div className="floating-badge campaign-badge">
-            <span className="badge-symbol campaign-symbol">
-              <i className="fa-solid fa-paper-plane"></i>
-            </span>
-            Campaign Sent
-          </div>
-
-          <div className="floating-badge lead-badge">
-            <span className="badge-symbol lead-symbol">
-              <i className="fa-solid fa-bullseye"></i>
-            </span>
-            New Lead Captured
-          </div>
-
-          <div className="floating-badge replies-badge">
-            <span className="badge-symbol replies-symbol">
-              <i className="fa-solid fa-chart-line"></i>
-            </span>
-            +32% Replies
-          </div>
+          {BADGES.map(([badge, symbol, icon, text]) => (
+            <div key={badge} className={`floating-badge ${badge}`}>
+              <span className={`badge-symbol ${symbol}`}>
+                <i className={`fa-solid ${icon}`}></i>
+              </span>
+              {text}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -203,7 +180,6 @@ export default function Signup() {
                 ? "Create your account"
                 : "Verify your number"}
             </h1>
-
             <p>
               {step === "details"
                 ? "Start managing your WhatsApp customers, campaigns, and leads with AI."
@@ -211,12 +187,10 @@ export default function Signup() {
             </p>
           </div>
 
-          {/* STEP 1: ACCOUNT DETAILS */}
-          {step === "details" && (
+          {step === "details" ? (
             <form onSubmit={sendCode}>
               <div className="form-group">
                 <label htmlFor="fullName">Full name</label>
-
                 <input
                   id="fullName"
                   name="fullName"
@@ -231,7 +205,6 @@ export default function Signup() {
 
               <div className="form-group">
                 <label htmlFor="businessName">Business name</label>
-
                 <input
                   id="businessName"
                   name="businessName"
@@ -246,12 +219,11 @@ export default function Signup() {
 
               <div className="form-group">
                 <label htmlFor="phone">WhatsApp number</label>
-
                 <input
                   id="phone"
                   name="phone"
                   type="tel"
-                  placeholder="+91 98765 43210"
+                  placeholder="98765 43210"
                   autoComplete="tel"
                   value={formData.phone}
                   onChange={handleChange}
@@ -266,27 +238,16 @@ export default function Signup() {
                 className="signup-submit"
                 disabled={loading}
               >
-                {loading ? (
-                  <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
-                    Sending code...
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-arrow-right"></i>
-                    Continue
-                  </>
-                )}
+                <i
+                  className={`fa-solid ${loading ? "fa-spinner fa-spin" : "fa-arrow-right"}`}
+                ></i>
+                {loading ? "Sending code..." : "Continue"}
               </button>
             </form>
-          )}
-
-          {/* STEP 2: OTP VERIFICATION */}
-          {step === "otp" && (
+          ) : (
             <form onSubmit={verifyCode}>
               <div className="form-group">
                 <label htmlFor="otp">Code sent to {formData.phone}</label>
-
                 <input
                   ref={otpRef}
                   id="otp"
@@ -310,24 +271,16 @@ export default function Signup() {
                 className="signup-submit"
                 disabled={loading || otp.length !== 6}
               >
-                {loading ? (
-                  <>
-                    <i className="fa-solid fa-spinner fa-spin"></i>
-                    Verifying...
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-arrow-right"></i>
-                    Verify and continue
-                  </>
-                )}
+                <i
+                  className={`fa-solid ${loading ? "fa-spinner fa-spin" : "fa-arrow-right"}`}
+                ></i>
+                {loading ? "Verifying..." : "Verify and continue"}
               </button>
 
               <div className="otp-actions">
                 <button type="button" onClick={changeNumber}>
                   Change number
                 </button>
-
                 <button
                   type="button"
                   onClick={() => {

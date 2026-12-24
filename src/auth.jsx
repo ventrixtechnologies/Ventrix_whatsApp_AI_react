@@ -1,80 +1,48 @@
-
-import {
-  createContext,
-  useContext,
-  useState,
-} from 'react';
-
-import {
-  Navigate,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from 'react-router-dom';
+import { createContext, useContext, useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { api } from "./api";
 
 const AuthContext = createContext(null);
 
-const STORAGE_KEY = 'ventrix_mock_session';
-
-// Read previously saved session
-function getSavedSession() {
+// Users taken as per the backend
+async function fetchMe() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : null;
+    const data = await api("/auth/me");
+    return { ...data, user: { ...data.user, name: data.user.fullName } };
   } catch {
     return null;
   }
 }
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [me, setMeState] = useState(getSavedSession);
+  const [me, setMe] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Save or clear session
-  const setMe = (userData) => {
-    setMeState(userData);
+  useEffect(() => {
+    localStorage.removeItem("ventrix_mock_session");
+    fetchMe().then((user) => {
+      setMe(user);
+      setLoading(false);
+    });
+  }, []);
 
-    if (userData) {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(userData)
-      );
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+  // calls it after the OTP verification
+  const login = async () => {
+    const user = await fetchMe();
+    setMe(user);
+    return user;
   };
 
-  // Temporary login
-  const login = (phone) => {
-    const mockUser = {
-      user: {
-        fullName: 'Ventrix User',
-        name: 'Ventrix User',
-        phone,
-        email: '',
-      },
-
-      account: {
-        phoneVerified: true,
-        nextStep: null,
-      },
-
-      isMockAccount: true,
-    };
-
-    setMe(mockUser);
-    return mockUser;
-  };
-
-  // Logout
-  const logout = () => {
-    if (!window.confirm('Are you sure you want to logout?')) {
-      return;
+  const logout = async () => {
+    if (!window.confirm("Are you sure you want to logout?")) return;
+    try {
+      await api("/auth/logout", { method: "POST" });
+      window.location.replace("/login");
+    } catch (err) {
+      alert(err.message || "Logout failed. Please try again.");
     }
-
-    setMe(null);
-    window.location.replace('/login');
   };
 
   return (
@@ -83,8 +51,8 @@ export function AuthProvider({ children }) {
         me,
         setMe,
         login,
-        loading: false,
         logout,
+        loading,
         isAuthenticated: Boolean(me),
       }}
     >
@@ -93,21 +61,14 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Protect dashboard and inbox
 export function RequireAuth() {
   const { me, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-700 border-t-transparent" />
-
-          <p className="mt-4 text-sm text-slate-500">
-            Checking authentication...
-          </p>
-        </div>
+      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+        Checking authentication...
       </div>
     );
   }
