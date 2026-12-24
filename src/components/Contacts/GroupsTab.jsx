@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
-// import { apiRequest } from "../../api";
+import { api } from "../../api";
 
 const LINK_PREFIX = "https://chat.whatsapp.com/";
 const input =
@@ -17,7 +17,7 @@ export default function GroupsTab() {
 
   const load = useCallback(async () => {
     try {
-      const res = await apiRequest("/groups");
+      const res = await api("/groups");
       setGroups(res.groups || []);
       setError("");
     } catch (e) {
@@ -39,7 +39,7 @@ export default function GroupsTab() {
     )
       return;
     try {
-      await apiRequest(`/groups/${group.id}`, { method: "DELETE" });
+      await api(`/groups/${group.id}`, { method: "DELETE" });
       load();
     } catch (e) {
       setError(e.message);
@@ -147,15 +147,13 @@ function GroupModal({ groupId, onClose, onSaved }) {
         let page = 1;
         let totalPages = 1;
         do {
-          const res = await apiRequest(`/contacts?limit=100&page=${page}`);
+          const res = await api(`/contacts?limit=100&page=${page}`);
           all.push(...(res.contacts || []));
           totalPages = res.pagination?.totalPages || 1;
           page++;
         } while (page <= totalPages);
 
-        const group = groupId
-          ? (await apiRequest(`/groups/${groupId}`)).group
-          : null;
+        const group = groupId ? (await api(`/groups/${groupId}`)).group : null;
         if (cancelled) return;
 
         const ids = (group?.members || []).map((m) => m.id);
@@ -206,9 +204,9 @@ function GroupModal({ groupId, onClose, onSaved }) {
     setSaving(true);
     setError("");
     try {
-      await apiRequest(groupId ? `/groups/${groupId}` : "/groups", {
+      await api(groupId ? `/groups/${groupId}` : "/groups", {
         method: groupId ? "PUT" : "POST",
-        body: JSON.stringify(body),
+        body,
       });
       onSaved();
     } catch (e) {
