@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../api";
 import "../styles/Signup.css";
-
-const TEST_OTP = "123456";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -34,8 +33,8 @@ export default function Signup() {
     }));
   };
 
-  // STEP 1: Validate details and send temporary OTP
-  const sendCode = (e) => {
+  // STEP 1: Validate details and send OTP
+  const sendCode = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -49,7 +48,11 @@ export default function Signup() {
       return;
     }
 
-    const cleanPhone = formData.phone.replace(/\D/g, "");
+    let cleanPhone = formData.phone.replace(/\D/g, "");
+
+    if (cleanPhone.length === 12 && cleanPhone.startsWith("91")) {
+      cleanPhone = cleanPhone.slice(2);
+    }
 
     if (cleanPhone.length !== 10) {
       setError("Please enter a valid 10-digit WhatsApp number.");
@@ -57,45 +60,42 @@ export default function Signup() {
     }
 
     setLoading(true);
-
-    // Temporary frontend-only OTP simulation
-    window.setTimeout(() => {
+    try {
+      await api("/auth/signup", { method: "POST", body: formData });
       setOtp("");
       setStep("otp");
+    } catch (err) {
+      setError(err.message || "Could not send the code.");
+    } finally {
       setLoading(false);
-    }, 400);
+    }
   };
 
-  // STEP 2: Verify temporary OTP
-  const verifyCode = (e) => {
+  // STEP 2: Verify OTP
+  const verifyCode = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (otp.trim() !== TEST_OTP) {
-      setError("Incorrect OTP. For testing, enter 123456.");
-      return;
-    }
-
     setLoading(true);
 
     try {
+      await api("/auth/login/verify", {
+        method: "POST",
+        body: { phone: formData.phone, otp },
+      });
+
       const account = {
         name: formData.fullName.trim(),
         business: formData.businessName.trim(),
         phone: formData.phone.trim(),
       };
-
       localStorage.setItem("selectedAccount", JSON.stringify(account));
-
-      // Temporary frontend-only session
+      // Temporary: payment page / auth.jsx still mock-a irukkalaam
       localStorage.setItem("ventrixcarrosToken", "mock-signup-token");
-
       localStorage.setItem("ventrixcarrosUser", JSON.stringify(account));
 
-      // Continue to payment
       navigate("/payment", { replace: true });
-    } catch {
-      setError("Unable to save your details. Please try again.");
+    } catch (err) {
+      setError(err.message || "Verification failed.");
       setLoading(false);
     }
   };
@@ -302,10 +302,6 @@ export default function Signup() {
                   required
                 />
               </div>
-
-              <p className="otp-hint">
-                Development mode: Use OTP <strong>123456</strong>
-              </p>
 
               {error && <div className="signup-error">{error}</div>}
 
