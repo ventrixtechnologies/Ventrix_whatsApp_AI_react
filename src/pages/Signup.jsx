@@ -1,27 +1,41 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/Signup.css";
 
+const TEST_OTP = "123456";
+
 export default function Signup() {
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+  const otpRef = useRef(null);
+
+  const [step, setStep] = useState("details");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [otp, setOtp] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
     businessName: "",
-    email: "",
     phone: "",
-    password: "",
   });
 
+  useEffect(() => {
+    if (step === "otp") {
+      otpRef.current?.focus();
+    }
+  }, [step]);
+
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = (e) => {
+  // STEP 1: Validate details and send temporary OTP
+  const sendCode = (e) => {
     e.preventDefault();
     setError("");
 
@@ -35,42 +49,61 @@ export default function Signup() {
       return;
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
-      setError("Please enter a valid email address.");
+    const cleanPhone = formData.phone.replace(/\D/g, "");
+
+    if (cleanPhone.length !== 10) {
+      setError("Please enter a valid 10-digit WhatsApp number.");
       return;
     }
 
-    if (formData.phone.replace(/\D/g, "").length < 10) {
-      setError("Please enter a valid WhatsApp number.");
-      return;
-    }
+    setLoading(true);
 
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    // Temporary frontend-only OTP simulation
+    window.setTimeout(() => {
+      setOtp("");
+      setStep("otp");
+      setLoading(false);
+    }, 400);
+  };
+
+  // STEP 2: Verify temporary OTP
+  const verifyCode = (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (otp.trim() !== TEST_OTP) {
+      setError("Incorrect OTP. For testing, enter 123456.");
       return;
     }
 
     setLoading(true);
 
     try {
-      localStorage.setItem(
-        "selectedAccount",
-        JSON.stringify({
-          name: formData.fullName.trim(),
-          business: formData.businessName.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-        }),
-      );
+      const account = {
+        name: formData.fullName.trim(),
+        business: formData.businessName.trim(),
+        phone: formData.phone.trim(),
+      };
 
-      // Temporary frontend-only navigation.
-      window.setTimeout(() => {
-        window.location.href = "/payment";
-      }, 700);
+      localStorage.setItem("selectedAccount", JSON.stringify(account));
+
+      // Temporary frontend-only session
+      localStorage.setItem("ventrixcarrosToken", "mock-signup-token");
+
+      localStorage.setItem("ventrixcarrosUser", JSON.stringify(account));
+
+      // Continue to payment
+      navigate("/payment", { replace: true });
     } catch {
       setError("Unable to save your details. Please try again.");
       setLoading(false);
     }
+  };
+
+  const changeNumber = () => {
+    setStep("details");
+    setOtp("");
+    setError("");
   };
 
   return (
@@ -165,115 +198,153 @@ export default function Signup() {
           </a>
 
           <div className="signup-heading">
-            <h1>Create your account</h1>
+            <h1>
+              {step === "details"
+                ? "Create your account"
+                : "Verify your number"}
+            </h1>
+
             <p>
-              Start managing your WhatsApp customers, campaigns, and leads with
-              AI.
+              {step === "details"
+                ? "Start managing your WhatsApp customers, campaigns, and leads with AI."
+                : "Verify your WhatsApp number to continue to your account."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="fullName">Full name</label>
-              <input
-                id="fullName"
-                name="fullName"
-                type="text"
-                placeholder="Enter your full name"
-                autoComplete="name"
-                value={formData.fullName}
-                onChange={handleChange}
-                required
-              />
-            </div>
+          {/* STEP 1: ACCOUNT DETAILS */}
+          {step === "details" && (
+            <form onSubmit={sendCode}>
+              <div className="form-group">
+                <label htmlFor="fullName">Full name</label>
 
-            <div className="form-group">
-              <label htmlFor="businessName">Business name</label>
-              <input
-                id="businessName"
-                name="businessName"
-                type="text"
-                placeholder="Enter your business name"
-                autoComplete="organization"
-                value={formData.businessName}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="you@example.com"
-                autoComplete="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="phone">WhatsApp number</label>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                placeholder="+91 98765 43210"
-                autoComplete="tel"
-                value={formData.phone}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-
-              <div className="password-wrapper">
                 <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="At least 8 characters"
-                  autoComplete="new-password"
-                  minLength={8}
-                  value={formData.password}
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="Enter your full name"
+                  autoComplete="name"
+                  value={formData.fullName}
                   onChange={handleChange}
                   required
                 />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="businessName">Business name</label>
+
+                <input
+                  id="businessName"
+                  name="businessName"
+                  type="text"
+                  placeholder="Enter your business name"
+                  autoComplete="organization"
+                  value={formData.businessName}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="phone">WhatsApp number</label>
+
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="+91 98765 43210"
+                  autoComplete="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              {error && <div className="signup-error">{error}</div>}
+
+              <button
+                type="submit"
+                className="signup-submit"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    Sending code...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-arrow-right"></i>
+                    Continue
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {/* STEP 2: OTP VERIFICATION */}
+          {step === "otp" && (
+            <form onSubmit={verifyCode}>
+              <div className="form-group">
+                <label htmlFor="otp">Code sent to {formData.phone}</label>
+
+                <input
+                  ref={otpRef}
+                  id="otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  placeholder="6-digit code"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  required
+                />
+              </div>
+
+              <p className="otp-hint">
+                Development mode: Use OTP <strong>123456</strong>
+              </p>
+
+              {error && <div className="signup-error">{error}</div>}
+
+              <button
+                type="submit"
+                className="signup-submit"
+                disabled={loading || otp.length !== 6}
+              >
+                {loading ? (
+                  <>
+                    <i className="fa-solid fa-spinner fa-spin"></i>
+                    Verifying...
+                  </>
+                ) : (
+                  <>
+                    <i className="fa-solid fa-arrow-right"></i>
+                    Verify and continue
+                  </>
+                )}
+              </button>
+
+              <div className="otp-actions">
+                <button type="button" onClick={changeNumber}>
+                  Change number
+                </button>
 
                 <button
                   type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => {
+                    setOtp("");
+                    setError("");
+                    otpRef.current?.focus();
+                  }}
                 >
-                  <i
-                    className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`}
-                  ></i>
+                  Clear OTP
                 </button>
               </div>
-            </div>
-
-            {error && <div className="signup-error">{error}</div>}
-
-            <button type="submit" className="signup-submit" disabled={loading}>
-              {loading ? (
-                <>
-                  <i className="fa-solid fa-spinner fa-spin"></i>
-                  Creating your account...
-                </>
-              ) : (
-                <>
-                  <i className="fa-solid fa-arrow-right"></i>
-                  Continue to Payment
-                </>
-              )}
-            </button>
-          </form>
+            </form>
+          )}
 
           <div className="plan-banner">
             <i className="fa-solid fa-lock"></i>
