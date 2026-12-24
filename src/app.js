@@ -23,9 +23,13 @@ app.disable("x-powered-by");
 // Allow the frontend to communicate with the backend.
 app.use(
   cors({
-    origin: ["http://127.0.0.1:5500", "http://localhost:5500"],
+    origin: [
+      "http://localhost:5173",
+      "http://127.0.0.1:5500",
+      "http://localhost:5500",
+    ],
     credentials: true,
-  })
+  }),
 );
 
 app.use(helmet({ contentSecurityPolicy: false }));
