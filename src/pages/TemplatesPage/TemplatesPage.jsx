@@ -1,6 +1,8 @@
+import TemplatesContent from "../../components/Templates/TemplatesContent";
+
 function TemplatesPage() {
   return (
-    <div>TemplatesPage</div>
+   <TemplatesContent/>
   )
 }
 

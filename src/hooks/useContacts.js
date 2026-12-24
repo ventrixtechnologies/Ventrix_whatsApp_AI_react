@@ -18,12 +18,31 @@ const emptyForm = { name: "", phone: "", lang: "Telugu", tag: "Fresh lead" };
 // API shape -> UI shape (UI components already use lang / tag)
 const toContact = (c) => ({
   id: c.id,
-  name: c.name,
-  phone: c.phone,
+  name: c.name || "",
+  phone: c.phone || "",
   lang: c.language || "",
   tag: LEAD_LABELS[c.leadStatus] || "Fresh lead",
   consentStatus: c.consentStatus,
 });
+
+// Loads every page, not only the first 100 contacts. No React state in here.
+async function fetchContacts() {
+  const all = [];
+  let page = 1;
+  let totalPages;
+  do {
+    const result = await api(`/contacts?limit=100&page=${page}`);
+    all.push(...(Array.isArray(result.contacts) ? result.contacts : []));
+    totalPages = result.pagination?.totalPages || 1;
+    page++;
+  } while (page <= totalPages);
+  return all.map(toContact);
+}
+
+const loadErrorMessage = (err) =>
+  err.status === 401
+    ? "Please log in to view your contacts."
+    : err.message || "Unable to load contacts.";
 
 function parseCsv(text) {
   const rows = [];
@@ -70,28 +89,38 @@ export function useContacts() {
   const [formData, setFormData] = useState(emptyForm);
   const [isTagging, setIsTagging] = useState(false);
 
+  // First load: state is only set inside callbacks
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchContacts()
+      .then((list) => {
+        if (!cancelled) setContacts(list);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(loadErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Refresh after add / delete / import
   const loadContacts = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const result = await api("/contacts?limit=100");
-      setContacts(
-        Array.isArray(result.contacts) ? result.contacts.map(toContact) : [],
-      );
+      setContacts(await fetchContacts());
     } catch (err) {
-      setError(
-        err.status === 401
-          ? "Please log in to view your contacts."
-          : err.message || "Unable to load contacts.",
-      );
+      setError(loadErrorMessage(err));
     } finally {
       setLoading(false);
     }
   }, []);
-
-  useEffect(() => {
-    loadContacts();
-  }, [loadContacts]);
 
   // Add contact
   const openAdd = () => setIsAddModalOpen(true);
@@ -168,7 +197,7 @@ export function useContacts() {
   };
 
   const filteredContacts = useMemo(() => {
-    const query = search.toLowerCase();
+    const query = search.trim().toLowerCase();
     return contacts.filter((c) => {
       const matchesSearch =
         c.name.toLowerCase().includes(query) ||
@@ -192,7 +221,8 @@ export function useContacts() {
 
   // Import CSV (preview/confirm + Excel comes next)
   const importContacts = async (e) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
 
     try {
@@ -209,7 +239,7 @@ export function useContacts() {
       const phoneIdx = head.findIndex((h) =>
         ["phone", "mobile", "whatsapp", "phone number"].includes(h),
       );
-      const langIdx = head.findIndex((h) => h === "language");
+      const langIdx = head.indexOf("language");
 
       if (nameIdx === -1 || phoneIdx === -1) {
         alert('The first row must have "name" and "phone" columns.');
@@ -236,12 +266,12 @@ export function useContacts() {
 
       await loadContacts();
       alert(
-        `Imported: ${result.imported}\nAlready existed: ${result.alreadyExisted}\nSkipped: ${result.invalid.length}`,
+        `Imported: ${result.imported}\nAlready existed: ${result.alreadyExisted}\nSkipped: ${result.invalid?.length || 0}`,
       );
     } catch (err) {
       alert(err.message || "Import failed.");
     } finally {
-      e.target.value = "";
+      input.value = "";
     }
   };
 

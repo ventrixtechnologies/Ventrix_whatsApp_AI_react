@@ -3,17 +3,20 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth";
 
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Inbox from "./pages/Inbox";
+import Signup from "./pages/Signup";
+import DashboardPage from "./pages/DashboardPage/DashboardPage";
+import InboxPage from "./pages/InboxPage/InboxPage";
 import AppLayout from "./layouts/AppLayout";
 import AnalyticsPage from "./pages/AnalyticsPage/AnalyticsPage";
 import TemplatesPage from "./pages/TemplatesPage/TemplatesPage";
 import ContactsPage from "./pages/ContactsPage/ContactsPage";
 import CampaignsPage from "./pages/CampaignsPage/CampaignsPage";
-import BulkMessages from "./pages/BulkMessages";
+import BulkMessagesPage from "./pages/BulkMessagesPage/BulkMessagesPage";
 import SchedulerPage from "./pages/SchedulerPage/SchedulerPage";
 import SupportPage from "./pages/SupportPage/SupportPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
+import AiAssistantPage from "./pages/AIAssistantPage/AiAssistantPage";
+import HomePage from "./pages/HomePage/HomePage";
 
 function ComingSoon({ title }) {
   return (
@@ -40,22 +43,25 @@ export default function App() {
       <AuthProvider>
         <Routes>
           {/* Public routes */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
 
           {/* Protected application routes */}
           <Route element={<RequireAuth />}>
             <Route element={<AppLayout />}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/inbox" element={<Inbox />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/inbox" element={<InboxPage />} />
 
               <Route path="/templates" element={<TemplatesPage />} />
+
+              <Route path="/ai-assistant" element={<AiAssistantPage />} />
 
               <Route path="/contacts" element={<ContactsPage />} />
 
               <Route path="/campaigns" element={<CampaignsPage />} />
 
-              <Route path="/bulk-messages" element={<BulkMessages />} />
+              <Route path="/bulk-messages" element={<BulkMessagesPage />} />
 
               <Route path="/scheduler" element={<SchedulerPage />} />
 
