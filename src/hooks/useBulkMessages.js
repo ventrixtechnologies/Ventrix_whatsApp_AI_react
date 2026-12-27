@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-
-const API_BASE_URL = "http://127.0.0.1:4000/api/v1";
+import { api } from "../api";
 
 export const initialContact = {
   name: "",
@@ -22,6 +21,8 @@ const spamWords = [
 
 const extractList = (response) => {
   if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.contacts)) return response.contacts;
+  if (Array.isArray(response?.templates)) return response.templates;
   if (Array.isArray(response?.data)) return response.data;
   if (Array.isArray(response?.result)) return response.result;
   if (Array.isArray(response?.data?.data)) return response.data.data;
@@ -30,23 +31,30 @@ const extractList = (response) => {
   return [];
 };
 
-async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    credentials: options.credentials ?? "include",
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
+// Backend leadStatus -> UI tag
+const toUiContact = (c) => ({
+  ...c,
+  tag: { HOT_LEAD: "hot", INTERESTED: "interested" }[c.leadStatus] || "",
+});
 
-  const result = await response.json().catch(() => ({}));
+function apiRequest(endpoint, options = {}) {
+  const body =
+    typeof options.body === "string" ? JSON.parse(options.body) : options.body;
 
-  if (!response.ok) {
-    throw new Error(result.message || result.error || "Something went wrong");
-  }
+  return api(endpoint, { ...options, body });
+}
 
-  return result;
+async function fetchAllContacts() {
+  const contacts = [];
+  let page = 1;
+  let totalPages;
+  do {
+    const res = await api(`/contacts?limit=100&page=${page}`);
+    contacts.push(...(res.contacts || []));
+    totalPages = res.pagination?.totalPages || 1;
+    page++;
+  } while (page <= totalPages);
+  return contacts;
 }
 
 export default function useBulkMessages() {
@@ -63,6 +71,7 @@ export default function useBulkMessages() {
   // Message composer
   const [message, setMessage] = useState("");
   const [messageB, setMessageB] = useState("");
+  const [campaignName, setCampaignName] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [tone, setTone] = useState("Friendly");
   const [design, setDesign] = useState("green");
@@ -72,7 +81,9 @@ export default function useBulkMessages() {
   // Prompt
   const [prompt, setPrompt] = useState("");
   const [promptHistory, setPromptHistory] = useState([]);
-
+  const [aiLanguage, setAiLanguage] = useState("English");
+  const [aiOptions, setAiOptions] = useState([]);
+  const [generating, setGenerating] = useState(false);
   // Media
   const [mediaAttachments, setMediaAttachments] = useState([]);
 
@@ -112,12 +123,12 @@ export default function useBulkMessages() {
 
     try {
       const [contactsResult, templatesResult] = await Promise.allSettled([
-        apiRequest("/contacts"),
+        fetchAllContacts(),
         apiRequest("/templates"),
       ]);
 
       if (contactsResult.status === "fulfilled") {
-        setContacts(extractList(contactsResult.value));
+        setContacts(extractList(contactsResult.value).map(toUiContact));
       } else {
         console.error("Contacts loading error:", contactsResult.reason);
       }
@@ -322,38 +333,73 @@ export default function useBulkMessages() {
     setPrompt(value);
   }, []);
 
-  // Demo message generation
-  const generateMessage = useCallback(() => {
-    const promptValue = prompt.trim();
-
-    if (!promptValue) {
-      notify("Please enter a message prompt.", "error");
+  // Real message generation
+  const generateMessage = useCallback(async () => {
+    const goal = prompt.trim();
+    if (goal.length < 5) {
+      notify("Describe what you want to send.", "error");
       return;
     }
 
     setPromptHistory((previous) =>
-      [promptValue, ...previous.filter((item) => item !== promptValue)].slice(
-        0,
-        5,
-      ),
+      [goal, ...previous.filter((item) => item !== goal)].slice(0, 5),
     );
+    setGenerating(true);
+    setAiOptions([]);
 
-    const demoMessage = `Hi {{name}}!
+    try {
+      const { options } = await api("/ai/campaign", {
+        method: "POST",
+        body: {
+          goal,
+          language: aiLanguage,
+          tone:
+            {
+              Friendly: "friendly",
+              Professional: "professional",
+              Formal: "professional",
+              Promotional: "urgent",
+            }[tone] || "friendly",
+        },
+      });
+      setAiOptions(options || []);
+    } catch (error) {
+      notify(error.message, "error");
+    } finally {
+      setGenerating(false);
+    }
+  }, [prompt, aiLanguage, tone, notify]);
 
-${promptValue}
+  // Save the chosen AI message as a template and select it
+  const applyAiOption = useCallback(
+    async (option) => {
+      const slug = String(option.title || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 60);
 
-We would love to hear from you. Reply to this message if you are interested.
-
-Thank you!`;
-
-    setMessage(demoMessage);
-
-    notify(
-      "Demo message created. Connect your AI API for real AI generation.",
-      "info",
-    );
-  }, [prompt, notify]);
-
+      try {
+        const { template } = await api("/templates", {
+          method: "POST",
+          body: {
+            name: `bulk_${slug || "ai_message"}_${Date.now().toString(36)}`,
+            language: aiLanguage,
+            category: "MARKETING",
+            body: option.message,
+          },
+        });
+        setTemplates((previous) => [template, ...previous]);
+        setTemplateId(template.id);
+        setMessage(template.body);
+        setAiOptions([]);
+        notify("Template saved and selected.");
+      } catch (error) {
+        notify(error.message, "error");
+      }
+    },
+    [aiLanguage, notify],
+  );
   // Media attachments
   const addMediaAttachment = useCallback(
     (files) => {
@@ -392,7 +438,7 @@ Thank you!`;
 
   // Preview
   const previewMessage = useMemo(() => {
-    return message.replace(/\{\{name\}\}/gi, "John");
+    return message.replace(/\{\{1\}\}/g, "John");
   }, [message]);
 
   // Spam checker
@@ -473,7 +519,13 @@ Thank you!`;
           name,
           phone,
           language: newContact.language,
-          tag: newContact.tag,
+          leadStatus:
+            {
+              hot: "HOT_LEAD",
+              interested: "INTERESTED",
+              followup: "FOLLOW_UP",
+              customer: "CUSTOMER",
+            }[newContact.tag] || "FRESH_LEAD",
         }),
       });
 
@@ -485,7 +537,7 @@ Thank you!`;
         getContactId(savedContact) !== undefined &&
         getContactId(savedContact) !== null
       ) {
-        setContacts((previous) => [...previous, savedContact]);
+        setContacts((previous) => [...previous, toUiContact(savedContact)]);
       } else {
         await loadPageData();
       }
@@ -549,94 +601,95 @@ Thank you!`;
     notify,
   ]);
 
-  // Save campaign
-  const saveCampaign = useCallback(async () => {
-    if (saving) return false;
-    if (!validateCampaign()) return false;
+  // Create campaign, and send it if sendNow is true
+  const submitCampaign = async (sendNow) => {
+    if (saving || !validateCampaign()) return false;
+
+    const template = templates.find((t) => String(t.id) === String(templateId));
+    if (!template) {
+      notify("Please choose a saved template.", "error");
+      return false;
+    }
+    if (message !== template.body) {
+      notify("Edited text is not sent. Update it in Templates first.", "error");
+      return false;
+    }
+    if (/\{\{([2-9])\}\}/.test(template.body)) {
+      notify(
+        "Templates with {{2}} or more are not supported here yet.",
+        "error",
+      );
+      return false;
+    }
 
     setSaving(true);
-
+    let created = false;
     try {
-      const scheduledAt =
-        scheduleMode === "later"
-          ? new Date(`${scheduleDate}T${scheduleTime}`).toISOString()
-          : null;
-
-      const campaignPayload = {
-        name: `Bulk Campaign ${new Date().toLocaleDateString()}`,
-        message,
-        template: templateId || null,
-        audienceType: "selected",
-        contactIds: selectedContacts,
-        scheduledAt,
-        abTesting: enableAB,
-        autoOptimize: false,
-      };
-
-      await apiRequest("/campaigns", {
+      const later = scheduleMode === "later";
+      const { campaign } = await api("/campaigns", {
         method: "POST",
-        body: JSON.stringify(campaignPayload),
+        body: {
+          name:
+            campaignName.trim() ||
+            `Bulk Campaign ${new Date().toLocaleString()}`,
+          templateName: template.name,
+          defaultLanguage: template.language,
+          audience: { addContactIds: selectedContacts },
+          ...(later && {
+            scheduledAt: new Date(
+              `${scheduleDate}T${scheduleTime}`,
+            ).toISOString(),
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }),
+        },
       });
+      created = true;
 
-      notify(
-        scheduleMode === "later"
-          ? "Campaign schedule saved successfully."
-          : "Campaign draft saved successfully.",
-        "success",
-      );
-
-      setShowConfirm(false);
+      if (later) {
+        notify("Campaign scheduled.");
+      } else if (sendNow) {
+        const r = await api(`/campaigns/${campaign.id}/send`, {
+          method: "POST",
+        });
+        notify(`${r.sentThisClick} sent, ${r.remaining} remaining.`);
+      } else {
+        notify("Draft saved.");
+      }
+      setSelectedContacts([]);
       return true;
     } catch (error) {
-      console.error("Save campaign error:", error);
-      notify(error.message || "Unable to save campaign.", "error");
+      notify(
+        created ? `Saved but not sent: ${error.message}` : error.message,
+        "error",
+      );
       return false;
     } finally {
+      setShowConfirm(false);
       setSaving(false);
     }
-  }, [
-    saving,
-    validateCampaign,
-    scheduleMode,
-    scheduleDate,
-    scheduleTime,
-    message,
-    templateId,
-    selectedContacts,
-    enableAB,
-    notify,
-  ]);
+  };
 
-  const saveDraft = useCallback(async () => {
-    return saveCampaign();
-  }, [saveCampaign]);
+  const saveCampaign = () => submitCampaign(false);
+  const saveDraft = saveCampaign;
+  const confirmSend = () => submitCampaign(true);
 
-  // Confirmation modal
-  const openConfirmation = useCallback(() => {
+  const openConfirmation = () => {
+    if (validateCampaign()) setShowConfirm(true);
+  };
+  const closeConfirmation = () => setShowConfirm(false);
+
+  const sendMessages = () => {
     if (!validateCampaign()) return;
-    setShowConfirm(true);
-  }, [validateCampaign]);
+    if (window.confirm(`Send to ${selectedContacts.length} contact(s)?`)) {
+      submitCampaign(true);
+    }
+  };
 
-  const closeConfirmation = useCallback(() => {
-    setShowConfirm(false);
-  }, []);
-
-  // Sending messages is not connected
-  const sendMessages = useCallback(() => {
-    notify(
-      "WhatsApp delivery is not connected. No messages have been sent. Configure your WhatsApp Business API before sending.",
-      "warning",
-    );
-  }, [notify]);
-
-  const confirmSend = useCallback(async () => {
-    return saveCampaign();
-  }, [saveCampaign]);
-
-  // Reset composer
-  const resetComposer = useCallback(() => {
+  // Reset Composer
+  const resetComposer = () => {
     setMessage("");
     setMessageB("");
+    setCampaignName("");
     setTemplateId("");
     setTone("Friendly");
     setDesign("green");
@@ -645,7 +698,7 @@ Thank you!`;
     setPrompt("");
     setPromptHistory([]);
     setMediaAttachments([]);
-  }, []);
+  };
 
   // Return values and aliases expected by BulkMessagesContent.jsx
   return {
@@ -669,6 +722,7 @@ Thank you!`;
     // Composer
     message,
     messageB,
+    campaignName,
     templateId,
     tone,
     design,
@@ -679,6 +733,11 @@ Thank you!`;
     prompt,
     promptHistory,
     previewMessage,
+    aiLanguage,
+    setAiLanguage,
+    aiOptions,
+    generating,
+    applyAiOption,
 
     // Media
     mediaAttachments,
@@ -708,6 +767,8 @@ Thank you!`;
     setFilter,
     setMessage,
     setMessageB,
+    setCampaignName,
+    setTemplateId,
     setPrompt,
     setTone,
     setDesign,

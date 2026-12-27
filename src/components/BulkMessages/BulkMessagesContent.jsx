@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import AiCampaignBox from "./AiCampaignBox";
 import useBulkMessages, {
   getContactId,
   initialContact,
@@ -35,13 +36,6 @@ const DESIGNS = [
   ["dark", "Premium Dark", "Elegant dark style", "bg-slate-800"],
   ["festive", "Festive", "Colourful celebration style", "bg-amber-400"],
 ];
-const PROMPTS = [
-  "Write a Diwali offer message in Telugu",
-  "Create a welcome message for new customers",
-  "Write a follow-up message",
-  "Create a promotional WhatsApp message",
-];
-
 function Card({ title, description, children }) {
   return (
     <motion.div
@@ -86,9 +80,8 @@ export default function BulkMessagesContent() {
     setMessage,
     messageB,
     setMessageB,
-    prompt,
-    setPrompt,
-    promptHistory,
+    campaignName,
+    setCampaignName,
     tone,
     setTone,
     design,
@@ -133,7 +126,6 @@ export default function BulkMessagesContent() {
     saveCampaign,
     sendMessages,
     checkSpam,
-    generateBulk,
   } = useBulkMessages();
 
   const handleImport = (event) => {
@@ -233,61 +225,22 @@ export default function BulkMessagesContent() {
           </div>
         )}
 
-        <Card
-          title="AI Message Assistant"
-          description="Describe the message you want to create."
-        >
-          <textarea
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            rows={3}
-            aria-label="AI prompt"
-            placeholder="Example: Write a Diwali offer message in Telugu for my customers..."
-            className={inputClass}
-          />
-          <div className="mt-3 flex flex-wrap gap-2">
-            {PROMPTS.map((text) => (
-              <button
-                type="button"
-                key={text}
-                onClick={() => setPrompt(text)}
-                className={chip}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-          {promptHistory.length > 0 && (
-            <div className="mt-4">
-              <p className={labelClass}>Recent prompts</p>
-              <div className="flex flex-wrap gap-2">
-                {promptHistory.map((text, index) => (
-                  <button
-                    type="button"
-                    key={`${text}-${index}`}
-                    onClick={() => setPrompt(text)}
-                    className={choice(false)}
-                  >
-                    {text.length > 35 ? `${text.slice(0, 35)}…` : text}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={generateBulk}
-            className={`${primary} mt-4`}
-          >
-            <i className="bi bi-stars" />
-            Generate with AI
-          </button>
-          <p className={note}>
-            AI generation requires an AI API endpoint. The current message
-            generation is demo content, and prompt history is stored in page
-            state only.
-          </p>
-        </Card>
+        <AiCampaignBox
+          templates={templates}
+          campaignName={campaignName}
+          setCampaignName={setCampaignName}
+          onChanged={loadPageData}
+          onUse={(t) => {
+            handleTemplateChange(t.id);
+            setMessage(t.body);
+          }}
+          onDeleted={(t) => {
+            if (String(t.id) === String(templateId)) {
+              handleTemplateChange("");
+              setMessage("");
+            }
+          }}
+        />
 
         <div className="grid items-start gap-6 xl:grid-cols-3">
           <div className="xl:col-span-2">
