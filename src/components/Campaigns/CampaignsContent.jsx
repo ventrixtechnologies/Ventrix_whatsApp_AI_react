@@ -28,11 +28,10 @@ function formatDate(value) {
 const STATUS = {
   DRAFT: ["Draft", "bg-[#EEF6F2]"],
   SCHEDULED: ["Scheduled", "bg-[#FFE08A]"],
-  ACTIVE: ["Active", "bg-[#D8D6FF]"],
-  SENT: ["Sent", "bg-[#C9F5D6]"],
+  SENDING: ["Sending", "bg-[#D8D6FF]"],
+  PARTIAL: ["Partial", "bg-[#FFD0C2]"],
   COMPLETED: ["Completed", "bg-[#C9F5D6]"],
   CANCELLED: ["Cancelled", "bg-slate-100"],
-  READY: ["Ready", "bg-[#EEF6F2]"],
 };
 
 function Label({ text, children }) {
@@ -50,12 +49,10 @@ function CampaignsContent() {
     updateForm,
     campaigns,
     contacts,
+    templates,
     selectedContacts,
     toggleContact,
     statusFilter,
-    currentPage,
-    totalPages,
-    totalCampaigns,
     editingId,
     loading,
     refreshing,
@@ -69,50 +66,20 @@ function CampaignsContent() {
     generateCampaign,
     today,
     handleFilterChange,
-    handlePageChange,
     resetForm,
     handleSubmit,
     handleEdit,
-    handleDelete,
     refreshData,
   } = useCampaigns();
 
-  const showAiNotice = () => {
-    window.alert(
-      "AI features are not connected yet. They will be available after the AI service is configured.",
-    );
-  };
+  const selectedTemplate = templates.find(
+    (t) => String(t.id) === String(form.template),
+  );
 
-  const tools = [
-    [
-      "AI Performance Prediction",
-      "Predictions will appear when the AI analysis service is connected.",
-      "AI unavailable",
-      "bg-[#D8D6FF]",
-      showAiNotice,
-    ],
-    [
-      "AI Optimization",
-      "Suggestions require AI and real campaign performance data.",
-      "AI unavailable",
-      "bg-[#FFE08A]",
-      showAiNotice,
-    ],
-    [
-      "Audience Analysis",
-      "Select contacts below to create a campaign audience.",
-      "Select Audience",
-      "bg-[#C9F5D6]",
-      () => document.getElementById("campaign-audience")?.focus(),
-    ],
-    [
-      "Sentiment Analysis",
-      "Reply sentiment analysis requires real message and reply data.",
-      "Not connected",
-      "bg-[#FFD0C2]",
-      showAiNotice,
-    ],
-  ];
+  const visibleCampaigns =
+    statusFilter === "all"
+      ? campaigns
+      : campaigns.filter((c) => c.status === statusFilter);
 
   return (
     <motion.section
@@ -127,8 +94,8 @@ function CampaignsContent() {
       >
         <h2 className="text-xl font-bold">AI Campaign Assistant</h2>
         <p className="mb-4 mt-1 text-sm text-[#E2F5EB]">
-          Describe a campaign idea. AI campaign generation will be available
-          when the AI service is connected.
+          Describe a campaign idea. AI generation is not connected on this page
+          yet.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
@@ -149,31 +116,12 @@ function CampaignsContent() {
         </div>
       </motion.div>
 
-      <motion.div
-        variants={item}
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      >
-        {tools.map(([title, text, cta, color, onClick]) => (
-          <motion.button
-            key={title}
-            type="button"
-            onClick={onClick}
-            whileHover={{ y: -4 }}
-            className={`flex flex-col rounded-[20px] p-5 text-left ${color}`}
-          >
-            <span className="font-bold">{title}</span>
-            <span className="mt-2 flex-1 text-sm text-[#27443A]">{text}</span>
-            <span className="mt-3 text-sm font-bold">{cta}</span>
-          </motion.button>
-        ))}
-      </motion.div>
-
       {message && (
-        <motion.div
+        <div
           role="status"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`flex justify-between gap-3 rounded-xl p-4 text-sm ${messageType === "error" ? "bg-red-50 text-red-700" : "bg-[#C9F5D6]"}`}
+          className={`flex justify-between gap-3 rounded-xl p-4 text-sm ${
+            messageType === "error" ? "bg-red-50 text-red-700" : "bg-[#C9F5D6]"
+          }`}
         >
           {message}
           <button
@@ -183,18 +131,14 @@ function CampaignsContent() {
           >
             ×
           </button>
-        </motion.div>
+        </div>
       )}
 
       <motion.div variants={item}>
         <div id="campaign-create-card" className={card}>
-          <h2 className="text-xl font-bold">
+          <h2 className="mb-5 text-xl font-bold">
             {editingId ? "Edit Campaign" : "Create New Campaign"}
           </h2>
-          <p className="mb-5 mt-1 text-sm text-[#476158]">
-            Save a draft or schedule it for a future date. Saving does not send
-            WhatsApp messages.
-          </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-3">
@@ -203,28 +147,34 @@ function CampaignsContent() {
                   name="name"
                   value={form.name}
                   onChange={updateForm}
-                  maxLength={120}
+                  maxLength={100}
                   required
-                  placeholder="e.g. Diwali Offer — Telugu"
+                  placeholder="e.g. Diwali Offer"
                   className={field}
                 />
               </Label>
-              <Label text="Template name (optional)">
-                <input
+              <Label text="Template">
+                <select
                   name="template"
                   value={form.template}
                   onChange={updateForm}
-                  maxLength={100}
-                  placeholder="Enter template name"
+                  disabled={Boolean(editingId)}
                   className={field}
-                />
+                >
+                  <option value="">Choose a template</option>
+                  {templates.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} ({t.language})
+                    </option>
+                  ))}
+                </select>
               </Label>
               <Label text="Audience">
                 <select
-                  id="campaign-audience"
                   name="audienceType"
                   value={form.audienceType}
                   onChange={updateForm}
+                  disabled={Boolean(editingId)}
                   className={field}
                 >
                   <option value="ALL_CONTACTS">All Contacts</option>
@@ -233,14 +183,20 @@ function CampaignsContent() {
               </Label>
             </div>
 
-            {form.audienceType === "SELECTED_CONTACTS" && (
+            {selectedTemplate && (
+              <p className="whitespace-pre-wrap rounded-xl bg-[#F6FAF8] p-4 text-sm">
+                {selectedTemplate.body}
+              </p>
+            )}
+
+            {!editingId && form.audienceType === "SELECTED_CONTACTS" && (
               <div className="rounded-xl bg-[#F6FAF8] p-4">
                 <p className="mb-3 text-sm font-bold">
-                  Select campaign contacts ({selectedContacts.length} selected)
+                  Select contacts ({selectedContacts.length} selected)
                 </p>
                 {contacts.length === 0 ? (
-                  <p className="text-sm text-[#476158]">
-                    No contacts found. Add contacts in the Contacts page first.
+                  <p className="text-sm">
+                    Add contacts in the Contacts page first.
                   </p>
                 ) : (
                   <div className="grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2">
@@ -262,9 +218,7 @@ function CampaignsContent() {
                               {contact.name || "Unnamed Contact"}
                             </strong>
                             <span className="block truncate text-xs text-[#476158]">
-                              {contact.phone || "No phone"} ·{" "}
-                              {contact.language || "Unknown"} ·{" "}
-                              {contact.tag || "General"}
+                              {contact.phone} · {contact.language || "Unknown"}
                             </span>
                           </span>
                         </label>
@@ -297,42 +251,6 @@ function CampaignsContent() {
               </Label>
             </div>
 
-            <Label text={`Campaign message (${form.message.length}/10000)`}>
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={updateForm}
-                maxLength={10000}
-                required
-                placeholder="Write your campaign message..."
-                className={`${field} min-h-[140px] resize-y`}
-              />
-            </Label>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                ["abTesting", "A/B Testing"],
-                ["autoOptimize", "AI Auto-Optimize"],
-              ].map(([name, text]) => (
-                <Label key={name} text={text}>
-                  <select
-                    name={name}
-                    value={form[name]}
-                    onChange={updateForm}
-                    className={field}
-                  >
-                    <option value="false">Off</option>
-                    <option value="true">On</option>
-                  </select>
-                </Label>
-              ))}
-            </div>
-
-            <p className="rounded-xl bg-[#D8D6FF] p-4 text-sm">
-              Campaigns are saved in your database. WhatsApp delivery and
-              automatic scheduled sending are not enabled yet.
-            </p>
-
             <div className="flex flex-wrap gap-3">
               <button type="submit" disabled={saving} className={primary}>
                 {saving
@@ -358,7 +276,9 @@ function CampaignsContent() {
 
       <motion.div variants={item} className={card}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">All Campaigns</h2>
+          <h2 className="text-xl font-bold">
+            All Campaigns ({visibleCampaigns.length})
+          </h2>
           <div className="flex gap-2">
             <select
               value={statusFilter}
@@ -367,16 +287,9 @@ function CampaignsContent() {
               className={field}
             >
               <option value="all">All Statuses</option>
-              {[
-                "DRAFT",
-                "SCHEDULED",
-                "ACTIVE",
-                "SENT",
-                "COMPLETED",
-                "CANCELLED",
-              ].map((status) => (
-                <option key={status} value={status}>
-                  {STATUS[status][0]}
+              {Object.entries(STATUS).map(([key, [text]]) => (
+                <option key={key} value={key}>
+                  {text}
                 </option>
               ))}
             </select>
@@ -392,24 +305,18 @@ function CampaignsContent() {
         </div>
 
         {loading ? (
-          <p className="animate-pulse py-16 text-center text-sm text-[#476158]">
+          <p className="animate-pulse py-16 text-center text-sm">
             Loading campaigns...
           </p>
-        ) : campaigns.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#DCE8E2] py-14 text-center">
-            <p className="font-bold">No campaigns found.</p>
-            <p className="text-sm text-[#476158]">
-              Create your first campaign using the form above.
-            </p>
-          </div>
+        ) : visibleCampaigns.length === 0 ? (
+          <p className="py-14 text-center font-bold">No campaigns found.</p>
         ) : (
           <div className="grid gap-3">
             <AnimatePresence>
-              {campaigns.map((campaign) => {
+              {visibleCampaigns.map((campaign) => {
                 const id = getCampaignId(campaign);
-                const status = campaign.status || "DRAFT";
-                const [statusText, statusColor] = STATUS[status] || [
-                  status,
+                const [statusText, statusColor] = STATUS[campaign.status] || [
+                  campaign.status,
                   "bg-[#EEF6F2]",
                 ];
                 return (
@@ -419,17 +326,15 @@ function CampaignsContent() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="rounded-[20px] bg-[#F6FAF8] p-5"
+                    className="rounded-[20px] bg-[#F6FAF8] p-5 text-sm"
                   >
                     <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 text-sm text-[#476158]">
+                      <div className="min-w-0 text-[#476158]">
                         <h3 className="break-words text-base font-bold text-[#0B2A20]">
-                          {campaign.name || "Untitled Campaign"}
+                          {campaign.name}
                         </h3>
                         <p>Created: {formatDate(campaign.createdAt)}</p>
-                        <p>
-                          Audience: {campaign.audienceType || "ALL_CONTACTS"}
-                        </p>
+                        <p>Audience: {campaign.audienceLabel || "All"}</p>
                         <p>Scheduled: {formatDate(campaign.scheduledAt)}</p>
                       </div>
                       <span
@@ -438,72 +343,26 @@ function CampaignsContent() {
                         {statusText}
                       </span>
                     </div>
-                    <p className="mb-3 whitespace-pre-wrap break-words rounded-xl bg-white p-3 text-sm">
-                      {campaign.message || "No message available."}
+                    <p className="mb-3">
+                      <strong>{campaign.totalCount ?? 0}</strong> contacts ·
+                      Template: <strong>{campaign.templateName || "—"}</strong>
                     </p>
-                    <p className="mb-3 text-sm">
-                      <strong>
-                        {campaign._count?.contacts ??
-                          campaign.contacts?.length ??
-                          0}
-                      </strong>{" "}
-                      audience contacts · Template:{" "}
-                      <strong>{campaign.template || "—"}</strong>
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {["DRAFT", "SCHEDULED", "READY"].includes(status) && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleEdit(id)}
-                            disabled={loadingEdit}
-                            className={secondary}
-                          >
-                            {loadingEdit ? "Loading..." : "Edit"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(id)}
-                            className="min-h-11 rounded-xl bg-red-50 px-4 text-sm font-bold text-red-700"
-                          >
-                            Delete
-                          </button>
-                        </>
-                      )}
-                      <span className="ml-auto text-xs text-[#476158]">
-                        WhatsApp sending is not enabled
-                      </span>
-                    </div>
+                    {campaign.status === "SCHEDULED" && (
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(id)}
+                        disabled={loadingEdit}
+                        className={secondary}
+                      >
+                        {loadingEdit ? "Loading..." : "Edit"}
+                      </button>
+                    )}
                   </motion.article>
                 );
               })}
             </AnimatePresence>
           </div>
         )}
-
-        <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-[#DCE8E2] pt-5 sm:flex-row">
-          <span className="text-sm text-[#476158]">
-            Page {currentPage} of {totalPages} · {totalCampaigns} campaign(s)
-          </span>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={currentPage <= 1 || loading}
-              onClick={() => handlePageChange(currentPage - 1)}
-              className={secondary}
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              disabled={currentPage >= totalPages || loading}
-              onClick={() => handlePageChange(currentPage + 1)}
-              className={secondary}
-            >
-              Next
-            </button>
-          </div>
-        </div>
       </motion.div>
     </motion.section>
   );

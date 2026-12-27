@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-const API_BASE = "http://127.0.0.1:4000/api/v1";
+const API_BASE = "/api/v1";
 const PAGE_LIMIT = 20;
 
 export const emptyForm = {
@@ -90,6 +90,7 @@ export default function useCampaigns() {
   const [form, setForm] = useState(emptyForm);
   const [campaigns, setCampaigns] = useState([]);
   const [contacts, setContacts] = useState([]);
+  const [templates, setTemplates] = useState([]);
   const [selectedContacts, setSelectedContacts] = useState([]);
 
   const [statusFilter, setStatusFilter] = useState("all");
@@ -120,6 +121,13 @@ export default function useCampaigns() {
   const clearMessage = useCallback(() => {
     setMessage("");
   }, []);
+
+  // Load templates
+  useEffect(() => {
+    apiRequest("/templates")
+      .then((data) => setTemplates(extractArray(data, "templates")))
+      .catch((error) => notify(error.message, "error"));
+  }, [notify]);
 
   // Form update
   const updateForm = useCallback((event) => {
@@ -244,10 +252,12 @@ export default function useCampaigns() {
       setMessage("");
 
       const name = form.name.trim();
-      const campaignMessage = form.message.trim();
+      const template = templates.find(
+        (t) => String(t.id) === String(form.template),
+      );
 
-      if (!name || !campaignMessage) {
-        notify("Enter a campaign name and message.", "error");
+      if (!name || (!editingId && !template)) {
+        notify("Enter a campaign name and choose a template.", "error");
         return;
       }
 
@@ -281,19 +291,24 @@ export default function useCampaigns() {
         scheduledAt = selectedDate.toISOString();
       }
 
-      const payload = {
-        name,
-        message: campaignMessage,
-        template: form.template.trim() || null,
-        audienceType: form.audienceType,
-        scheduledAt,
-        abTesting: form.abTesting === "true",
-        autoOptimize: form.autoOptimize === "true",
-      };
+      const schedule = scheduledAt
+        ? {
+            scheduledAt,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }
+        : {};
 
-      if (form.audienceType === "SELECTED_CONTACTS") {
-        payload.contactIds = selectedContacts;
-      }
+      const payload = editingId
+        ? { name, ...schedule }
+        : {
+            name,
+            templateName: template.name,
+            defaultLanguage: template.language,
+            ...(form.audienceType === "SELECTED_CONTACTS" && {
+              audience: { addContactIds: selectedContacts },
+            }),
+            ...schedule,
+          };
 
       setSaving(true);
 
@@ -303,20 +318,17 @@ export default function useCampaigns() {
             method: "PATCH",
             body: JSON.stringify(payload),
           });
-
           notify("Campaign updated successfully.");
         } else {
           await apiRequest("/campaigns", {
             method: "POST",
             body: JSON.stringify(payload),
           });
-
           notify("Campaign saved successfully.");
         }
 
         resetForm();
         setCurrentPage(1);
-
         await loadCampaigns(1, statusFilter);
       } catch (error) {
         notify(error.message, "error");
@@ -326,6 +338,7 @@ export default function useCampaigns() {
     },
     [
       form,
+      templates,
       selectedContacts,
       editingId,
       statusFilter,
