@@ -73,6 +73,9 @@ function CampaignsContent() {
     handleEdit,
     refreshData,
     notify,
+    groups,
+    selectedGroups,
+    setSelectedGroups,
   } = useCampaigns();
 
   const selectedTemplate = templates.find(
@@ -193,6 +196,7 @@ function CampaignsContent() {
                 >
                   <option value="ALL_CONTACTS">All Contacts</option>
                   <option value="SELECTED_CONTACTS">Selected Contacts</option>
+                  <option value="GROUPS">Groups</option>
                 </select>
               </Label>
             </div>
@@ -208,6 +212,31 @@ function CampaignsContent() {
                   onSaved={(t) => setTemplates((prev) => [t, ...prev])}
                 />
               </>
+            )}
+
+            {!editingId && form.audienceType === "GROUPS" && (
+              <div className="flex flex-wrap gap-3 rounded-xl bg-[#F6FAF8] p-4 text-sm">
+                {groups.length === 0 && <p>No groups yet.</p>}
+                {groups.map((g) => (
+                  <label
+                    key={g.id}
+                    className="flex items-center gap-2 rounded-xl bg-white p-3"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedGroups.includes(g.id)}
+                      onChange={() =>
+                        setSelectedGroups((prev) =>
+                          prev.includes(g.id)
+                            ? prev.filter((id) => id !== g.id)
+                            : [...prev, g.id],
+                        )
+                      }
+                    />
+                    {g.name} ({g.memberCount})
+                  </label>
+                ))}
+              </div>
             )}
 
             {!editingId && form.audienceType === "SELECTED_CONTACTS" && (
