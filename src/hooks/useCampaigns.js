@@ -520,7 +520,6 @@ export default function useCampaigns() {
     loadContacts,
     loadCampaigns,
     refreshData,
-
     resetForm,
     handleSubmit,
     handleEdit,

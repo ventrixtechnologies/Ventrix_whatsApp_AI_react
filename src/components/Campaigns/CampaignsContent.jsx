@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import AiCampaignBox from "../BulkMessages/AiCampaignBox";
 import TranslateBox from "./TranslateBox";
@@ -71,6 +72,7 @@ function CampaignsContent() {
     handleSubmit,
     handleEdit,
     refreshData,
+    notify,
   } = useCampaigns();
 
   const selectedTemplate = templates.find(
@@ -87,6 +89,23 @@ function CampaignsContent() {
   const reloadTemplates = async () => {
     const data = await api("/templates");
     setTemplates(data.templates);
+  };
+
+  const [sendingId, setSendingId] = useState(null);
+
+  const sendCampaign = async (campaign) => {
+    if (!window.confirm(`send "${campaign.name}" now?`)) return;
+    const id = getCampaignId(campaign);
+    setSendingId(id);
+    try {
+      const r = await api(`/campaigns/${id}/send`, { method: "POST" });
+      await refreshData();
+      notify(`${r.sentThisClick} sent, ${r.remaining} remaining.`);
+    } catch (error) {
+      notify(error.message, "error");
+    } finally {
+      setSendingId(null);
+    }
   };
 
   return (
@@ -349,6 +368,20 @@ function CampaignsContent() {
                       <strong>{campaign.totalCount ?? 0}</strong> contacts ·
                       Template: <strong>{campaign.templateName || "—"}</strong>
                     </p>
+                    {["DRAFT", "PARTIAL"].includes(campaign.status) && (
+                      <button
+                        type="button"
+                        onClick={() => sendCampaign(campaign)}
+                        disabled={sendingId !== null}
+                        className={primary}
+                      >
+                        {sendingId === id
+                          ? "Sending..."
+                          : campaign.status === "PARTIAL"
+                            ? "Send next 100"
+                            : "Send now"}
+                      </button>
+                    )}
                     {campaign.status === "SCHEDULED" && (
                       <button
                         type="button"
