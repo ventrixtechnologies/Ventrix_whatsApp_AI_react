@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import AiCampaignBox from "./AiCampaignBox";
+import GroupPicker from "./GroupPicker";
 import useBulkMessages, {
   getContactId,
   initialContact,
@@ -567,7 +568,11 @@ export default function BulkMessagesContent() {
               </button>
             </div>
           </div>
-
+          <GroupPicker
+            selected={selectedContacts}
+            onToggle={toggleContact}
+            onError={notify}
+          />
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <button type="button" onClick={selectAll} className={chip}>
               Select All
@@ -588,7 +593,7 @@ export default function BulkMessagesContent() {
             </strong>
           </div>
 
-          <div className="max-h-[420px] divide-y divide-[#EEF6F2] overflow-y-auto rounded-xl border border-[#DCE8E2]">
+          <div className="max-h-105 divide-y divide-[#EEF6F2] overflow-y-auto rounded-xl border border-[#DCE8E2]">
             {loading ? (
               <p className="p-8 text-center text-sm text-[#476158]">
                 Loading contacts...

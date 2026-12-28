@@ -40,6 +40,7 @@ async function apiRequest(path, options = {}) {
   if (!response.ok || data.success === false) {
     throw new Error(
       data.message ||
+        data.error ||
         (response.status === 401
           ? "Your session has expired. Please log in again."
           : `Request failed (${response.status}).`),
@@ -480,6 +481,8 @@ export default function useCampaigns() {
 
     campaigns,
     contacts,
+    templates,
+    setTemplates,
     selectedContacts,
     setSelectedContacts,
     toggleContact,

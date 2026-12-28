@@ -1,4 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
+import AiCampaignBox from "../BulkMessages/AiCampaignBox";
+import TranslateBox from "./TranslateBox";
+import { api } from "../../api";
 import useCampaigns, {
   getContactId,
   getCampaignId,
@@ -50,6 +53,7 @@ function CampaignsContent() {
     campaigns,
     contacts,
     templates,
+    setTemplates,
     selectedContacts,
     toggleContact,
     statusFilter,
@@ -61,9 +65,6 @@ function CampaignsContent() {
     message,
     messageType,
     setMessage,
-    aiPrompt,
-    setAiPrompt,
-    generateCampaign,
     today,
     handleFilterChange,
     resetForm,
@@ -81,6 +82,13 @@ function CampaignsContent() {
       ? campaigns
       : campaigns.filter((c) => c.status === statusFilter);
 
+  const setField = (name, value) => updateForm({ target: { name, value } });
+
+  const reloadTemplates = async () => {
+    const data = await api("/templates");
+    setTemplates(data.templates);
+  };
+
   return (
     <motion.section
       variants={list}
@@ -88,33 +96,20 @@ function CampaignsContent() {
       animate="show"
       className="space-y-6 bg-white px-4 py-6 text-[#0B2A20] sm:px-8 lg:px-10"
     >
-      <motion.div
-        variants={item}
-        className="rounded-[20px] bg-[#07543A] p-6 text-white"
-      >
-        <h2 className="text-xl font-bold">AI Campaign Assistant</h2>
-        <p className="mb-4 mt-1 text-sm text-[#E2F5EB]">
-          Describe a campaign idea. AI generation is not connected on this page
-          yet.
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            type="text"
-            aria-label="Describe your campaign"
-            value={aiPrompt}
-            onChange={(event) => setAiPrompt(event.target.value)}
-            placeholder="Describe the campaign you want to create"
-            className={`${field} min-w-0 flex-1 text-[#0B2A20]`}
-          />
-          <button
-            type="button"
-            onClick={generateCampaign}
-            className="min-h-11 rounded-xl bg-[#C9F5D6] px-5 text-sm font-bold text-[#07543A]"
-          >
-            AI Generation
-          </button>
-        </div>
-      </motion.div>
+      {!editingId && (
+        <AiCampaignBox
+          templates={templates}
+          campaignName={form.name}
+          setCampaignName={(value) => setField("name", value)}
+          onChanged={reloadTemplates}
+          onUse={(t) => setField("template", t.id)}
+          onDeleted={(t) => {
+            if (String(t.id) === String(form.template)) {
+              setField("template", "");
+            }
+          }}
+        />
+      )}
 
       {message && (
         <div
@@ -184,9 +179,16 @@ function CampaignsContent() {
             </div>
 
             {selectedTemplate && (
-              <p className="whitespace-pre-wrap rounded-xl bg-[#F6FAF8] p-4 text-sm">
-                {selectedTemplate.body}
-              </p>
+              <>
+                <p className="whitespace-pre-wrap rounded-xl bg-[#F6FAF8] p-4 text-sm">
+                  {selectedTemplate.body}
+                </p>
+                <TranslateBox
+                  key={selectedTemplate.id}
+                  template={selectedTemplate}
+                  onSaved={(t) => setTemplates((prev) => [t, ...prev])}
+                />
+              </>
             )}
 
             {!editingId && form.audienceType === "SELECTED_CONTACTS" && (
