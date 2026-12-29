@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id        String   @id @default(cuid())
+  name      String
+  timezone  String   @default("Asia/Kolkata")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  autoReplyEnabled Boolean @default(false)
+  autoReplyText    String? @db.Text
+  messages         Message[]
+  users         User[]
+  contacts      Contact[]
+  groups        Group[]
+  subscriptions Subscription[]
+  templates     Template[]
+  campaigns     Campaign[]
+}
+
+model Message {
+  id                String   @id @default(cuid())
+  phone             String
+  direction         String   // IN or OUT
+  text              String   @db.Text
+  isAuto            Boolean  @default(false)
+  providerMessageId String?  @unique
+  createdAt         DateTime @default(now())
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, phone, createdAt])
+}
+model User {
+  id              String    @id @default(cuid())
+  fullName        String
+  email           String?    @unique
+  phone           String    @unique
+  passwordHash    String?
+  role            String    @default("OWNER")
+  avatarUrl       String?
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+
+  createdAt       DateTime  @default(now())
+
+  phoneVerification PhoneVerification?
+  emailVerification EmailVerification?
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userAgent String?
+  ipAddress String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Contact {
+  id            String    @id @default(cuid())
+  name          String
+  phone         String
+  language      String?
+  consentStatus String    @default("OPTED_IN")
+  consentSource String    @default("MANUAL")
+  consentAt     DateTime?
+  optedOutAt    DateTime?
+  createdAt     DateTime  @default(now())
+  leadStatus    String    @default("FRESH_LEAD")
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  groupMemberships GroupMember[]
+
+  @@unique([businessId, phone])
+}
+
+model Subscription {
+  id               String    @id @default(cuid())
+  businessId       String
+  business         Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  status           String    @default("INACTIVE")
+  currentPeriodEnd DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model PhoneVerification {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  phone     String
+  language  String?
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  name      String
+  language  String
+  category  String   @default("MARKETING")
+  body      String   @db.Text
+  status    String   @default("DRAFT")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, name, language])
+}
+
+model Campaign {
+  id              String   @id @default(cuid())
+  name            String
+  templateName    String
+  defaultLanguage String
+  params          Json
+  status          String   @default("DRAFT")
+  totalCount      Int      @default(0)
+  sentCount       Int      @default(0)
+  failedCount     Int      @default(0)
+  skippedCount    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  audienceLabel   String?
+  scheduledAt     DateTime?
+  timeZone        String?
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  messages CampaignMessage[]
+}
+
+model CampaignMessage {
+  id                String    @id @default(cuid())
+  contactId         String
+  contactName       String
+  phone             String
+  language          String?
+  templateId        String?
+  status            String    @default("PENDING")
+  reason            String?   @db.VarChar(255)
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime  @default(now())
+
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, status])
+}
+
+model Group {
+  id    String    @id @default(cuid())
+  name String
+  whatsappLink String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business Business @relation(fields:[businessId],references:[id],onDelete:Cascade)
+
+  members GroupMember[]
+  @@unique([businessId, name])
+  @@index([businessId])
+}
+
+model GroupMember {
+  groupId String
+  contactId String
+  addedAt DateTime @default(now())
+
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, contactId])
+  @@index([contactId])
+}
