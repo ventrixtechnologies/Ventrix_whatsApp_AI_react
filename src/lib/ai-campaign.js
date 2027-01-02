@@ -1,31 +1,62 @@
-const MODEL = () => process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const MODEL = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 async function gemini({ system, contents, json = false }) {
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL()}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-        contents,
-        ...(json ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
-      }),
-    }
-  );
-  if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
+  const body = JSON.stringify({
+    ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+    contents,
+    ...(json
+      ? { generationConfig: { responseMimeType: "application/json" } }
+      : {}),
+  });
+
+  // 3 tries on the main model, then 1 on the fallback (if set)
+  const models = [
+    MODEL(),
+    MODEL(),
+    MODEL(),
+    process.env.GEMINI_FALLBACK_MODEL,
+  ].filter(Boolean);
+  let res;
+
+  for (let i = 0; i < models.length; i++) {
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY,
+        },
+        body,
+      },
+    );
+    if (res.status !== 503 || i === models.length - 1) break;
+    console.warn(`Gemini busy (${models[i]}), retrying...`);
+    await new Promise((resolve) => setTimeout(resolve, 1500 * (i + 1)));
+  }
+
+  if (!res.ok)
+    throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('');
-  if (!text) throw new Error('AI returned an empty response');
+  const text = data.candidates?.[0]?.content?.parts
+    ?.map((p) => p.text || "")
+    .join("");
+  if (!text) throw new Error("AI returned an empty response");
   return text;
 }
 
 const ask = (prompt, json = false) =>
-  gemini({ contents: [{ role: 'user', parts: [{ text: prompt }] }], json });
+  gemini({ contents: [{ role: "user", parts: [{ text: prompt }] }], json });
 
-const toContents = (messages) => messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+const toContents = (messages) =>
+  messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
 
-async function generateCampaign({ goal, audience = 'All contacts', tone = 'friendly', language = 'English' }) {
+async function generateCampaign({
+  goal,
+  audience = "All contacts",
+  tone = "friendly",
+  language = "English",
+}) {
   const prompt = `Write 3 different WhatsApp marketing messages.
 Goal: ${goal}
 Audience: ${audience}
@@ -39,7 +70,8 @@ Return JSON only: {"options":[{"title":"","message":""}]}`;
 
 async function chatReply(messages) {
   return gemini({
-    system: "You are a WhatsApp marketing assistant. Reply briefly in plain text, in the user's language. Do not invent statistics or prices.",
+    system:
+      "You are a WhatsApp marketing assistant. Reply briefly in plain text, in the user's language. Do not invent statistics or prices.",
     contents: toContents(messages),
   });
 }
@@ -59,29 +91,41 @@ async function supportReply(messages) {
   return gemini({ system: SUPPORT_SYSTEM, contents: toContents(messages) });
 }
 
-const holes = (s) => (s.match(/\{\{\d+\}\}/g) || []).sort().join(',');
+const holes = (s) => (s.match(/\{\{\d+\}\}/g) || []).sort().join(",");
 
 async function translateText({ text, from, to }) {
-  const prompt = `Translate this WhatsApp message${from ? ` from ${from}` : ''} into ${to}.
+  const prompt = `Translate this WhatsApp message${from ? ` from ${from}` : ""} into ${to}.
 Rules: keep placeholders like {{1}} and {{2}} exactly as they are. Keep emojis, line breaks, numbers and links unchanged.
 Do not add explanations, notes or quotation marks. Return only the translated message.
 Message:
 ${text}`;
   const out = (await ask(prompt)).trim();
-  if (holes(out) !== holes(text)) throw new Error('Translation changed the placeholders');
+  if (holes(out) !== holes(text))
+    throw new Error("Translation changed the placeholders");
   return out;
 }
 
-async function suggestNames({ goal, language = 'English' }) {
+async function suggestNames({ goal, language = "English" }) {
   const prompt = `Suggest 3 short names (maximum 6 words each) for a WhatsApp marketing campaign.
 Campaign idea: ${goal}
 Language of the names: ${language}
 Return JSON only: {"names":["","",""]}`;
   const names = JSON.parse(await ask(prompt, true)).names || [];
-  return names.map((n) => String(n).trim().slice(0, 100)).filter(Boolean).slice(0, 3);
+  return names
+    .map((n) => String(n).trim().slice(0, 100))
+    .filter(Boolean)
+    .slice(0, 3);
 }
 
-async function campaignSummary({ name, status, total, sent, failed, skipped, language = 'English' }) {
+async function campaignSummary({
+  name,
+  status,
+  total,
+  sent,
+  failed,
+  skipped,
+  language = "English",
+}) {
   const prompt = `Summarise this WhatsApp campaign in 2 to 3 plain sentences, then give one practical next step.
 Campaign: ${name}
 Status: ${status}
@@ -91,4 +135,11 @@ Language: ${language}. Reply in plain text.`;
   return (await ask(prompt)).trim();
 }
 
-module.exports = { generateCampaign, chatReply, supportReply, translateText, suggestNames, campaignSummary };
+module.exports = {
+  generateCampaign,
+  chatReply,
+  supportReply,
+  translateText,
+  suggestNames,
+  campaignSummary,
+};
