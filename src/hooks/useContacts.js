@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import * as XLSX from "xlsx";
 
 const LEAD_LABELS = {
   FRESH_LEAD: "Fresh lead",
@@ -75,6 +76,28 @@ function parseCsv(text) {
   if (row.some((c) => c.trim() !== "")) rows.push(row);
   return rows;
 }
+
+async function readRows(file) {
+  if (/\.csv$/i.test(file.name)) return parseCsv(await file.text());
+
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {
+    header: 1,
+    defval: "",
+  });
+  return rows
+    .map((r) => r.map(String))
+    .filter((r) => r.some((c) => c.trim() !== ""));
+}
+
+// "Follow up", "Follow-up", "FOLLOW_UP" ellam same
+const toLeadStatus = (value) => {
+  const key = String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+  return LEAD_LABELS[key] ? key : "FRESH_LEAD";
+};
 
 export function useContacts() {
   const [contacts, setContacts] = useState([]);
@@ -226,7 +249,7 @@ export function useContacts() {
     if (!file) return;
 
     try {
-      const rows = parseCsv(await file.text());
+      const rows = await readRows(file);
       if (rows.length < 2) {
         alert(
           "The file needs a header row (name, phone) and at least one contact.",
@@ -240,6 +263,9 @@ export function useContacts() {
         ["phone", "mobile", "whatsapp", "phone number"].includes(h),
       );
       const langIdx = head.indexOf("language");
+      const tagIdx = head.findIndex((h) =>
+        ["ai tag", "lead status"].includes(h),
+      );
 
       if (nameIdx === -1 || phoneIdx === -1) {
         alert('The first row must have "name" and "phone" columns.');
@@ -250,6 +276,7 @@ export function useContacts() {
         name: r[nameIdx] || "",
         phone: r[phoneIdx] || "",
         language: langIdx === -1 ? "" : r[langIdx] || "",
+        leadStatus: toLeadStatus(tagIdx === -1 ? "" : r[tagIdx]),
       }));
 
       if (

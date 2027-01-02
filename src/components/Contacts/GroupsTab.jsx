@@ -128,11 +128,22 @@ export default function GroupsTab() {
   );
 }
 
+const LANGS = ["English", "Tamil", "Telugu", "Hindi"];
+const STATUSES = {
+  FRESH_LEAD: "Fresh lead",
+  CUSTOMER: "Customer",
+  HOT_LEAD: "Hot Lead",
+  INTERESTED: "Interested",
+  FOLLOW_UP: "Follow-up",
+};
+
 function GroupModal({ groupId, onClose, onSaved }) {
   const [contacts, setContacts] = useState([]);
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [search, setSearch] = useState("");
+  const [language, setLanguage] = useState("all");
+  const [status, setStatus] = useState("all");
   const [original, setOriginal] = useState(new Set());
   const [selected, setSelected] = useState(new Set());
   const [ready, setReady] = useState(false);
@@ -174,8 +185,14 @@ function GroupModal({ groupId, onClose, onSaved }) {
 
   const q = search.trim().toLowerCase();
   const visible = contacts.filter(
-    (c) => !q || c.name.toLowerCase().includes(q) || c.phone.includes(q),
+    (c) =>
+      (!q ||
+        (c.name || "").toLowerCase().includes(q) ||
+        (c.phone || "").includes(q)) &&
+      (language === "all" || c.language === language) &&
+      (status === "all" || c.leadStatus === status),
   );
+  const selectable = visible.filter((c) => c.consentStatus !== "OPTED_OUT");
 
   function toggle(id) {
     setSelected((prev) => {
@@ -252,22 +269,61 @@ function GroupModal({ groupId, onClose, onSaved }) {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <div className="flex justify-between text-xs text-[#4b635a]">
-          <span>{selected.size} selected</span>
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            className={input}
+            aria-label="Filter by language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+          >
+            <option value="all">All languages</option>
+            {LANGS.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <select
+            className={input}
+            aria-label="Filter by status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="all">All statuses</option>
+            {Object.entries(STATUSES).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-[#4b635a]">
+          <span>
+            {selected.size} selected · {visible.length} shown
+          </span>
           <span className="flex gap-3 font-bold text-[#08533a]">
             <button
+              type="button"
               onClick={() =>
-                setSelected(new Set([...selected, ...visible.map((c) => c.id)]))
+                setSelected(
+                  new Set([...selected, ...selectable.map((c) => c.id)]),
+                )
               }
             >
-              Select all shown
+              Select all filtered
             </button>
-            <button onClick={() => setSelected(new Set())}>Clear all</button>
+            <button type="button" onClick={() => setSelected(new Set())}>
+              Clear all
+            </button>
           </span>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-[#e4e7ec]">
           {!ready && !error && <p className="p-3 text-sm">Loading...</p>}
+          {ready && visible.length === 0 && (
+            <p className="p-3 text-sm">No contacts match these filters.</p>
+          )}
           {visible.map((c) => (
             <label
               key={c.id}
@@ -279,7 +335,13 @@ function GroupModal({ groupId, onClose, onSaved }) {
                 checked={selected.has(c.id)}
                 onChange={() => toggle(c.id)}
               />
-              <span className="min-w-0 flex-1 truncate">{c.name}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{c.name}</span>
+                <span className="block text-xs text-[#4b635a]">
+                  {c.language || "No language"} ·{" "}
+                  {STATUSES[c.leadStatus] || "Fresh lead"}
+                </span>
+              </span>
               {c.consentStatus === "OPTED_OUT" && (
                 <span className="text-xs text-[#9a5b00]">Opted out</span>
               )}

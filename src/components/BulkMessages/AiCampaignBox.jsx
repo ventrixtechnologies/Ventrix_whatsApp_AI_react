@@ -104,7 +104,7 @@ export default function AiCampaignBox({
             className={`${field} min-w-0 flex-1 basis-60`}
             maxLength={300}
             value={goal}
-            placeholder="e.g. Diwali offer for Tamil customers"
+            placeholder="e.g. Mention Campaign Type"
             onChange={(e) => setGoal(e.target.value)}
           />
           <select
@@ -137,7 +137,7 @@ export default function AiCampaignBox({
           className={`${field} mt-3 w-full`}
           maxLength={100}
           value={campaignName}
-          placeholder="Campaign name"
+          placeholder="Name of the Campaign"
           onChange={(e) => setCampaignName(e.target.value)}
         />
         <div className="mt-3 flex flex-wrap gap-2">

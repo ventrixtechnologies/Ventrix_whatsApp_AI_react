@@ -20,7 +20,7 @@ const field =
   "w-full rounded-xl border border-[#DCE8E2] bg-white px-4 py-3 text-sm outline-none focus:border-[#07543A] focus:ring-4 focus:ring-[#C9F5D6]";
 
 function formatDate(value) {
-  if (!value) return "Not scheduled";
+  if (!value) return "Not available";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Invalid date";
   return date.toLocaleString("en-IN", {
@@ -58,25 +58,22 @@ function CampaignsContent() {
     selectedContacts,
     toggleContact,
     statusFilter,
-    editingId,
     loading,
     refreshing,
     saving,
-    loadingEdit,
     message,
     messageType,
     setMessage,
-    today,
     handleFilterChange,
-    resetForm,
     handleSubmit,
-    handleEdit,
     refreshData,
     notify,
     groups,
     selectedGroups,
     setSelectedGroups,
   } = useCampaigns();
+
+  const [sendingId, setSendingId] = useState(null);
 
   const selectedTemplate = templates.find(
     (t) => String(t.id) === String(form.template),
@@ -94,10 +91,8 @@ function CampaignsContent() {
     setTemplates(data.templates);
   };
 
-  const [sendingId, setSendingId] = useState(null);
-
   const sendCampaign = async (campaign) => {
-    if (!window.confirm(`send "${campaign.name}" now?`)) return;
+    if (!window.confirm(`Send "${campaign.name}" now?`)) return;
     const id = getCampaignId(campaign);
     setSendingId(id);
     try {
@@ -118,20 +113,18 @@ function CampaignsContent() {
       animate="show"
       className="space-y-6 bg-white px-4 py-6 text-[#0B2A20] sm:px-8 lg:px-10"
     >
-      {!editingId && (
-        <AiCampaignBox
-          templates={templates}
-          campaignName={form.name}
-          setCampaignName={(value) => setField("name", value)}
-          onChanged={reloadTemplates}
-          onUse={(t) => setField("template", t.id)}
-          onDeleted={(t) => {
-            if (String(t.id) === String(form.template)) {
-              setField("template", "");
-            }
-          }}
-        />
-      )}
+      <AiCampaignBox
+        templates={templates}
+        campaignName={form.name}
+        setCampaignName={(value) => setField("name", value)}
+        onChanged={reloadTemplates}
+        onUse={(t) => setField("template", t.id)}
+        onDeleted={(t) => {
+          if (String(t.id) === String(form.template)) {
+            setField("template", "");
+          }
+        }}
+      />
 
       {message && (
         <div
@@ -153,9 +146,7 @@ function CampaignsContent() {
 
       <motion.div variants={item}>
         <div id="campaign-create-card" className={card}>
-          <h2 className="mb-5 text-xl font-bold">
-            {editingId ? "Edit Campaign" : "Create New Campaign"}
-          </h2>
+          <h2 className="mb-5 text-xl font-bold">Create New Campaign</h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 lg:grid-cols-3">
@@ -166,7 +157,7 @@ function CampaignsContent() {
                   onChange={updateForm}
                   maxLength={100}
                   required
-                  placeholder="e.g. Diwali Offer"
+                  placeholder="Mention Your offer"
                   className={field}
                 />
               </Label>
@@ -175,7 +166,6 @@ function CampaignsContent() {
                   name="template"
                   value={form.template}
                   onChange={updateForm}
-                  disabled={Boolean(editingId)}
                   className={field}
                 >
                   <option value="">Choose a template</option>
@@ -191,7 +181,6 @@ function CampaignsContent() {
                   name="audienceType"
                   value={form.audienceType}
                   onChange={updateForm}
-                  disabled={Boolean(editingId)}
                   className={field}
                 >
                   <option value="ALL_CONTACTS">All Contacts</option>
@@ -201,7 +190,7 @@ function CampaignsContent() {
               </Label>
             </div>
 
-            {selectedTemplate && (
+            {selectedTemplate ? (
               <>
                 <p className="whitespace-pre-wrap rounded-xl bg-[#F6FAF8] p-4 text-sm">
                   {selectedTemplate.body}
@@ -212,9 +201,14 @@ function CampaignsContent() {
                   onSaved={(t) => setTemplates((prev) => [t, ...prev])}
                 />
               </>
+            ) : (
+              <p className="rounded-xl border border-dashed border-[#DCE8E2] bg-[#F6FAF8] p-4 text-sm text-[#476158]">
+                🌐 Select a template above to translate it into Tamil, Telugu or
+                Hindi.
+              </p>
             )}
 
-            {!editingId && form.audienceType === "GROUPS" && (
+            {form.audienceType === "GROUPS" && (
               <div className="flex flex-wrap gap-3 rounded-xl bg-[#F6FAF8] p-4 text-sm">
                 {groups.length === 0 && <p>No groups yet.</p>}
                 {groups.map((g) => (
@@ -239,7 +233,7 @@ function CampaignsContent() {
               </div>
             )}
 
-            {!editingId && form.audienceType === "SELECTED_CONTACTS" && (
+            {form.audienceType === "SELECTED_CONTACTS" && (
               <div className="rounded-xl bg-[#F6FAF8] p-4">
                 <p className="mb-3 text-sm font-bold">
                   Select contacts ({selectedContacts.length} selected)
@@ -279,47 +273,9 @@ function CampaignsContent() {
               </div>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Label text="Schedule date (optional)">
-                <input
-                  type="date"
-                  name="date"
-                  value={form.date}
-                  onChange={updateForm}
-                  min={today}
-                  className={field}
-                />
-              </Label>
-              <Label text="Schedule time">
-                <input
-                  type="time"
-                  name="time"
-                  value={form.time}
-                  onChange={updateForm}
-                  className={field}
-                />
-              </Label>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <button type="submit" disabled={saving} className={primary}>
-                {saving
-                  ? "Saving..."
-                  : editingId
-                    ? "Update Campaign"
-                    : "Save Campaign"}
-              </button>
-              {editingId && (
-                <button
-                  type="button"
-                  onClick={resetForm}
-                  disabled={saving}
-                  className={secondary}
-                >
-                  Cancel Edit
-                </button>
-              )}
-            </div>
+            <button type="submit" disabled={saving} className={primary}>
+              {saving ? "Saving..." : "Save Campaign"}
+            </button>
           </form>
         </div>
       </motion.div>
@@ -385,7 +341,9 @@ function CampaignsContent() {
                         </h3>
                         <p>Created: {formatDate(campaign.createdAt)}</p>
                         <p>Audience: {campaign.audienceLabel || "All"}</p>
-                        <p>Scheduled: {formatDate(campaign.scheduledAt)}</p>
+                        {campaign.scheduledAt && (
+                          <p>Scheduled: {formatDate(campaign.scheduledAt)}</p>
+                        )}
                       </div>
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-bold ${statusColor}`}
@@ -409,16 +367,6 @@ function CampaignsContent() {
                           : campaign.status === "PARTIAL"
                             ? "Send next 100"
                             : "Send now"}
-                      </button>
-                    )}
-                    {campaign.status === "SCHEDULED" && (
-                      <button
-                        type="button"
-                        onClick={() => handleEdit(id)}
-                        disabled={loadingEdit}
-                        className={secondary}
-                      >
-                        {loadingEdit ? "Loading..." : "Edit"}
                       </button>
                     )}
                   </motion.article>
